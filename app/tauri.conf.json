@@ -1,0 +1,79 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Showcase",
+  "version": "0.4.1",
+  "identifier": "com.finalstracker.app",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "create": false,
+        "title": "Showcase",
+        "width": 1360,
+        "height": 860,
+        "minWidth": 1000,
+        "minHeight": 640,
+        "center": true,
+        "preventOverflow": true,
+        "backgroundColor": "#0d0f12",
+        "decorations": false,
+        "shadow": true
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "style-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' data: blob: http://media.localhost",
+        "media-src": "'self' blob: http://media.localhost",
+        "connect-src": "'self' ipc: http://ipc.localhost http://media.localhost"
+      },
+      "dangerousDisableAssetCspModification": ["style-src"]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "createUpdaterArtifacts": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "resources": {
+      "../LICENSE": "LICENSE.txt",
+      "../THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt"
+    },
+    "publisher": "Fan-made, fork of Finals Replay by QuentinSoftpaw",
+    "shortDescription": "Auto-recorder and match reporter for THE FINALS",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerHooks": "./installer-hooks.nsh",
+        "installerIcon": "icons/icon.ico"
+      }
+    },
+    "license": "GPL-3.0-or-later",
+    "homepage": "https://github.com/QuentinSoftpaw/finals-replay",
+    "copyright": "Copyright (C) 2026 QuentinSoftpaw (Finals Replay), with changes by the Showcase fork. Licensed under the GNU GPL v3 or later.",
+    "category": "Video",
+    "longDescription": "Records THE FINALS automatically and turns each game into a report: full footage, your elims, deaths, assists and revives on a timeline, the lobby scoreboard, and ranked progress. Fan-made, not affiliated with or endorsed by Embark Studios."
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/topbanana-showcase/showcase/releases/latest/download/latest.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDlBODBBMjE4Mzg3NjNDN0QKUldSOVBIWTRHS0tBbXZZdXNoeGtjS29oalY1L1hiZlZLVHJtUGpKczdUSHFOU1B1dXRlMEFuQWwK",
+      "requireSignedVersion": true,
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

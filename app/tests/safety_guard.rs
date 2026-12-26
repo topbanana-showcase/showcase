@@ -1,0 +1,250 @@
+//! Anti-cheat guard. The app may only list processes, find windows and capture
+//! a window the way OBS's Window Capture does. Anything that opens, reads,
+//! hooks, traces or sends input to another process fails the build here, as
+//! does a Windows-startup entry. If one of these ever looks necessary, stop and
+//! talk it through first: priority #1 is that nobody gets banned.
+//!
+//! One exception, since 2026-12-22, with the owner's yes: src/startup.rs may
+//! keep one start entry, for this user only, while the player's switch is on
+//! (it's off by default) AND a game waits to be read, so that reading can be
+//! finished after the PC was turned off. Started that way the app reads, never
+//! records, leaves at once for THE FINALS, and closes itself. The uninstaller's
+//! two lines that take the entry away (under the app's name and the one it had
+//! until 2026-12-22) are allowed too. Nothing else is: no other file, and no
+//! autostart plugin.
+//!
+//! The network, since 2026-12-23, at the owner's request: src/updates.rs may ask
+//! one address of ours for a newer version of the app and download it, through
+//! Tauri's updater, which checks its signature. Never while THE FINALS runs.
+//! Nothing else in the app may reach the network, nor may the page.
+
+use std::path::{Path, PathBuf};
+
+const FORBIDDEN: &[&str] = &[
+    "OpenProcess", "ReadProcessMemory", "WriteProcessMemory", "VirtualAllocEx", "CreateRemoteThread",
+    "SetWindowsHookEx", "SendInput", "keybd_event", "mouse_event", "RegisterHotKey", "GetAsyncKeyState",
+    "StartTrace", "EnableTraceEx", "OpenTrace", "ProcessTrace", "DebugActiveProcess", "NtQueryInformationProcess",
+    "SetWinEventHook", "UpdateLayeredWindow", "WS_EX_TOPMOST",
+    "CurrentVersion\\Run", "CurrentVersion\\\\Run",
+    // Input through window messages, always-on-top, and other routes into a process.
+    "PostMessage", "SendMessage", "SetWindowPos", "HWND_TOPMOST", "NtOpenProcess", "ZwOpenProcess",
+    "NtReadVirtualMemory", "Module32First", "TH32CS_SNAPMODULE", "DuplicateHandle", "PROCESS_VM_READ",
+];
+
+/// Where Windows keeps start entries. Only src/startup.rs may name it.
+const RUN_KEY: &str = "CurrentVersion\\Run";
+
+/// Cargo.toml must not enable these (tracing, input, or a startup plugin).
+const FORBIDDEN_FEATURES: &[&str] = &["Diagnostics_Etw", "Input_KeyboardAndMouse", "autostart"];
+
+fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
+    for e in std::fs::read_dir(dir).unwrap() {
+        let p = e.unwrap().path();
+        if p.is_dir() {
+            rust_files(&p, out);
+        } else if p.extension().is_some_and(|x| x == "rs") {
+            out.push(p);
+        }
+    }
+}
+
+#[test]
+fn source_never_touches_the_game() {
+    let mut files = Vec::new();
+    rust_files(&Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut files);
+    assert!(!files.is_empty());
+    let mut hits = Vec::new();
+    for f in &files {
+        let text = std::fs::read_to_string(f).unwrap();
+        let start_entry = f.ends_with("src/startup.rs");
+        for bad in FORBIDDEN {
+            if text.contains(bad) && !(start_entry && *bad == RUN_KEY) {
+                hits.push(format!("{} uses {bad}", f.display()));
+            }
+        }
+    }
+    assert!(hits.is_empty(), "forbidden near the game:\n{}", hits.join("\n"));
+}
+
+#[test]
+fn build_never_pulls_in_tracing_or_input() {
+    let toml = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml")).unwrap();
+    let hits: Vec<_> = FORBIDDEN_FEATURES.iter().filter(|f| toml.contains(*f)).collect();
+    assert!(hits.is_empty(), "Cargo.toml enables {hits:?}");
+}
+
+/// The game's own sound track comes from Windows' audio engine (process
+/// loopback), given the game's process ID as a number. No process handle,
+/// no access rights, nothing opened on the game.
+#[test]
+fn game_sound_comes_from_the_audio_engine_by_process_id() {
+    let audio = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("src").join("audio.rs")).unwrap();
+    assert!(audio.contains("VIRTUAL_AUDIO_DEVICE_PROCESS_LOOPBACK"));
+    assert!(audio.contains("TargetProcessId: pid"));
+    for bad in ["PROCESS_QUERY", "PROCESS_ALL_ACCESS", "PROCESS_ACCESS_RIGHTS", "GetProcessId", "Toolhelp", "find_process"] {
+        assert!(!audio.contains(bad), "audio.rs uses {bad}");
+    }
+}
+
+#[test]
+fn guard_list_covers_messages_topmost_and_other_process_reads() {
+    for name in [
+        "PostMessage", "SendMessage", "SetWindowPos", "HWND_TOPMOST", "NtOpenProcess", "ZwOpenProcess",
+        "NtReadVirtualMemory", "Module32First", "TH32CS_SNAPMODULE", "DuplicateHandle", "PROCESS_VM_READ",
+    ] {
+        assert!(FORBIDDEN.contains(&name), "{name} is not guarded");
+    }
+    assert!(FORBIDDEN_FEATURES.contains(&"autostart"));
+}
+
+#[test]
+fn config_and_installer_never_add_startup_or_always_on_top() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    for (file, bad) in [
+        ("tauri.conf.json", ["alwaysOnTop", r"CurrentVersion\Run"]),
+        ("installer-hooks.nsh", ["alwaysOnTop", r"CurrentVersion\Run"]),
+    ] {
+        let text = std::fs::read_to_string(dir.join(file)).unwrap();
+        // The uninstaller takes the app's own entry away.
+        let text = UNINSTALL_LINES.iter().fold(text, |t, l| t.replacen(l, "", 1));
+        for b in bad {
+            assert!(!text.contains(b), "{file} contains {b}");
+        }
+    }
+    let hooks = std::fs::read_to_string(dir.join("installer-hooks.nsh")).unwrap();
+    let uninstall = hooks.split("NSIS_HOOK_POSTUNINSTALL").nth(1).unwrap();
+    for line in UNINSTALL_LINES {
+        assert_eq!(uninstall.matches(line).count(), 1, "uninstalling leaves the start entry behind");
+    }
+}
+
+const UNINSTALL_LINES: [&str; 4] = [
+    r#"DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Showcase""#,
+    r#"DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "THE FINALS Showcase""#,
+    r#"DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "THE FINALS Post Game""#,
+    r#"DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Finals Tracker""#,
+];
+
+/// The start entry stays inside what was agreed: this user's, one value, and
+/// only written by the engine, which asks `lifecycle::wants_start_entry` (its
+/// test there, and the engine's own, cover the switch and the waiting game).
+#[test]
+fn the_start_entry_is_this_users_one_value() {
+    let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let startup = std::fs::read_to_string(src.join("startup.rs")).unwrap();
+    assert_eq!(startup.matches(RUN_KEY).count(), 1);
+    // One place writes, and only under the app's own name: the old ones are
+    // only ever taken away.
+    assert_eq!(startup.matches("RegSetKeyValueW(").count(), 1);
+    assert!(startup.contains("[(OLD_APP_NAMES[0], None), (OLD_APP_NAMES[1], None), (OLD_APP_NAMES[2], None), (APP_NAME, command)]"));
+    for bad in ["HKEY_LOCAL_MACHINE", "RunOnce", "StartupApproved", "schtasks"] {
+        assert!(!startup.contains(bad), "startup.rs uses {bad}");
+    }
+    let mut files = Vec::new();
+    rust_files(&src, &mut files);
+    let users: Vec<_> = files.iter().filter(|f| !f.ends_with("src/startup.rs") && std::fs::read_to_string(f).unwrap().contains("WindowsRun")).collect();
+    assert!(users.len() == 1 && users[0].ends_with("src/engine.rs"), "{users:?}");
+    let s = finals_core::settings::Settings::default();
+    assert!(!s.catch_up, "the switch is off until the player turns it on");
+    use finals_core::lifecycle::wants_start_entry;
+    assert!(wants_start_entry(true, true));
+    assert!(!wants_start_entry(false, true) && !wants_start_entry(true, false) && !wants_start_entry(false, false));
+}
+
+/// Ways to reach the network. Only src/updates.rs may, and only through the
+/// updater plugin, which asks the one address in tauri.conf.json.
+const NETWORK: &[&str] = &[
+    "tauri_plugin_updater", "tauri_plugin_http", "tauri_plugin_websocket", "reqwest", "ureq", "hyper::", "isahc", "TcpStream", "TcpListener",
+    "UdpSocket", "std::net", "tokio::net", "WinSock", "WSAStartup", "WinHttp", "WinInet", "InternetOpen", "URLDownloadToFile", "BackgroundIntelligentTransfer",
+    "BackgroundTransfer", "Web::Http", "HttpClient", "Networking::", "curl", "Invoke-WebRequest",
+];
+
+#[test]
+fn only_the_updater_uses_the_network() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut files = Vec::new();
+    rust_files(&dir.join("src"), &mut files);
+    let mut hits = Vec::new();
+    for f in &files {
+        let text = std::fs::read_to_string(f).unwrap();
+        // The log leaves the plugin's own lines out, by its name.
+        let text = if f.ends_with("src/logging.rs") { text.replacen("starts_with(\"tauri_plugin_updater\")", "", 1) } else { text };
+        for way in NETWORK {
+            if text.contains(way) && !(f.ends_with("src/updates.rs") && *way == "tauri_plugin_updater") {
+                hits.push(format!("{} uses {way}", f.display()));
+            }
+        }
+    }
+    assert!(hits.is_empty(), "the network outside the updater:\n{}", hits.join("\n"));
+
+    // In updates.rs one place asks, one loads, and the address is never
+    // written there: it comes from the settings of the build.
+    let updates = std::fs::read_to_string(dir.join("src").join("updates.rs")).unwrap();
+    let code = updates.split("#[cfg(test)]").next().unwrap();
+    assert_eq!(code.matches(".check()").count(), 1);
+    assert_eq!(code.matches(".download(").count(), 1);
+    assert!(code.contains("ensure!(same_place(&home, &new.download_url)"), "an installer from anywhere");
+    for bad in ["http://", "https://", ".endpoints(", ".pubkey(", ".header(", ".headers(", ".proxy(", "configure_client", "dangerous"] {
+        assert!(!code.contains(bad), "updates.rs has {bad}");
+    }
+
+    // No other package of ours for it, either.
+    let toml = std::fs::read_to_string(dir.join("Cargo.toml")).unwrap();
+    for bad in ["reqwest", "ureq", "hyper", "curl", "tauri-plugin-http", "tauri-plugin-websocket", "WinSock", "WinHttp", "WinInet", "Networking", "BackgroundIntelligent"] {
+        assert!(!toml.contains(bad), "Cargo.toml has {bad}");
+    }
+    let plugins: Vec<_> = toml.lines().filter(|l| l.starts_with("tauri-plugin")).collect();
+    assert!(plugins.len() == 1 && plugins[0].starts_with("tauri-plugin-updater "), "{plugins:?}");
+}
+
+/// One address of ours at most, over https, never the original author's, and
+/// none of the plugin's checks switched off. The page can't use the plugin.
+#[test]
+fn updates_come_from_our_one_address() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let text = std::fs::read_to_string(dir.join("tauri.conf.json")).unwrap();
+    let conf: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let updater = conf["plugins"]["updater"].as_object().unwrap();
+    let mut keys: Vec<_> = updater.keys().map(String::as_str).collect();
+    keys.sort_unstable();
+    assert_eq!(keys, ["endpoints", "pubkey", "requireSignedVersion", "windows"], "nothing that weakens it");
+    let at = updater["endpoints"].as_array().unwrap();
+    assert!(at.len() <= 1);
+    for url in at {
+        let url = url.as_str().unwrap();
+        assert!(url.starts_with("https://"), "{url}");
+        // The original author's releases, and what would tell a server more.
+        assert!(!url.contains("QuentinSoftpaw") && !url.contains("{{"), "{url}");
+    }
+    assert!(!updater["pubkey"].as_str().unwrap().contains("UldUVHBsYWRvOVlse"), "the original author's key");
+    assert_eq!(conf["plugins"].as_object().unwrap().len(), 1);
+    let allowed = std::fs::read_to_string(dir.join("capabilities").join("default.json")).unwrap();
+    assert!(!allowed.contains("updater"));
+}
+
+/// The page itself reaches nothing outside the app.
+#[test]
+fn the_page_reaches_nothing_on_the_network() {
+    let ui = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("ui");
+    let mut found = Vec::new();
+    for e in std::fs::read_dir(ui).unwrap() {
+        let p = e.unwrap().path();
+        if p.extension().is_some_and(|x| ["js", "html", "css"].iter().any(|y| x == *y)) {
+            let text = std::fs::read_to_string(&p).unwrap();
+            for bad in ["WebSocket", "EventSource", "XMLHttpRequest", "sendBeacon"] {
+                assert!(!text.contains(bad), "{} uses {bad}", p.display());
+            }
+            for (i, _) in text.match_indices("://") {
+                let start = text[..i].rfind(|c: char| !c.is_ascii_alphabetic()).map_or(0, |k| k + 1);
+                let host: String = text[i + 3..].chars().take_while(|c| c.is_ascii_alphanumeric() || ".-".contains(*c)).collect();
+                if ["http", "https", "ws", "wss"].contains(&&text[start..i]) && !["www.w3.org", "media.localhost"].contains(&host.as_str()) {
+                    found.push(host);
+                }
+            }
+        }
+    }
+    assert_eq!(found, Vec::<String>::new());
+    let conf = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("tauri.conf.json")).unwrap();
+    let conf: serde_json::Value = serde_json::from_str(&conf).unwrap();
+    assert_eq!(conf["app"]["security"]["csp"]["connect-src"], "'self' ipc: http://ipc.localhost http://media.localhost");
+}
