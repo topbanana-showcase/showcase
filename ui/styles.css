@@ -1,0 +1,646 @@
+/* ================= Type: Saira (THE FINALS' brand face) =================
+   Bundled in fonts/ (SIL OFL, see fonts/OFL.txt); nothing is fetched. Four
+   faces, the only ones used:
+     Saira Condensed Medium / Bold: body text and its emphasis, numbers.
+     Saira Extra Condensed Italic / ExtraBold Italic: headers, buttons, tabs.
+   Bahnschrift, then Segoe UI, stand in for anything outside Latin-1. */
+@font-face { font-family: "FR Saira Condensed"; font-style: normal; font-weight: 500; font-display: block; src: url(fonts/SairaCondensed-Medium.woff2) format("woff2"); }
+@font-face { font-family: "FR Saira Condensed"; font-style: normal; font-weight: 700; font-display: block; src: url(fonts/SairaCondensed-Bold.woff2) format("woff2"); }
+@font-face { font-family: "FR Saira Extra Condensed"; font-style: italic; font-weight: 400; font-display: block; src: url(fonts/SairaExtraCondensed-Italic.woff2) format("woff2"); }
+@font-face { font-family: "FR Saira Extra Condensed"; font-style: italic; font-weight: 800; font-display: block; src: url(fonts/SairaExtraCondensed-ExtraBoldItalic.woff2) format("woff2"); }
+
+:root {
+  --bg: #1D1A20;
+  --panel: #25222a;
+  --panel-2: #2c2832;
+  --line: #37323e;
+  --line-2: #45404d;
+  --text: #F1F2F4;
+  --muted: #9a96a1;
+  --faint: #6b6772;
+  --accent: #f0445a;
+  --accent-2: #ff6b7c;
+  --elim: #3fd38a;
+  --death: #ff5d5d;
+  --assist: #6aa6ff;
+  --revive: #b48cff;
+  --bookmark: #f2c14e;
+  --inferred: #e9a23b;
+  --radius: 10px;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body { display: flex; flex-direction: column; overflow: hidden; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  display: flex; align-items: center; gap: 18px;
+  height: 52px; padding: 0 20px; flex: none;
+  border-bottom: 1px solid var(--line); background: #19171c;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: .2px; }
+.brand-mark { width: 22px; height: 22px; display: block; }
+.nav { margin-left: auto; display: flex; gap: 4px; }
+.nav a { padding: 7px 12px; border-radius: 8px; color: var(--muted); }
+.nav a:hover { background: var(--panel-2); color: var(--text); }
+.nav a.active { background: var(--panel-2); color: var(--text); }
+
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--line-2); color: var(--muted); font-size: 12.5px; }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+.pill-ready .dot { background: #4cc38a; }
+.pill-ready { color: var(--text); }
+.pill-rec { color: #fff; border-color: rgba(240,68,90,.5); background: rgba(240,68,90,.12); }
+.pill-rec .dot { background: var(--accent); animation: pulse 1.4s infinite; } .unseen .pill-rec .dot { animation: none; }
+@keyframes pulse { 50% { opacity: .35; } }
+
+main { flex: 1; overflow: auto; position: relative; }
+.page { max-width: 1240px; margin: 0 auto; padding: 22px 24px 40px; }
+h1 { font-size: 20px; margin: 0 0 4px; font-weight: 650; }
+h2 { font-size: 15px; margin: 0 0 12px; font-weight: 650; }
+.sub { color: var(--muted); }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+.row { display: flex; align-items: center; gap: 10px; }
+.spacer { flex: 1; }
+.stack > * + * { margin-top: 16px; }
+
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--panel-2); cursor: pointer; font-size: 13px; }
+.btn:hover { border-color: #555060; background: #34303a; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--accent-2); }
+.btn.ghost { background: transparent; }
+.btn.small { padding: 4px 8px; font-size: 12px; }
+.btn:disabled { opacity: .45; cursor: default; }
+.icon-btn { background: transparent; border: 0; padding: 4px 6px; border-radius: 6px; cursor: pointer; color: var(--muted); }
+.icon-btn:hover { background: var(--panel-2); color: var(--text); }
+
+.banner { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--radius); border: 1px solid rgba(242,193,78,.35); background: rgba(242,193,78,.08); margin-bottom: 16px; }
+.banner.err { border-color: rgba(255,93,93,.35); background: rgba(255,93,93,.07); }
+
+/* ---------- status / live ---------- */
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin-top: 14px; color: var(--muted); font-size: 12.5px; }
+.kv b { color: var(--text); font-weight: 500; }
+.meter { height: 6px; border-radius: 4px; background: var(--panel-2); overflow: hidden; margin-top: 6px; }
+.meter > div { height: 100%; background: linear-gradient(90deg, #4c8cff, #6aa6ff); }
+
+.feed { margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+.feed div { padding: 3px 0; }
+
+/* ---------- games list ---------- */
+.games { display: flex; flex-direction: column; gap: 8px; }
+.game {
+  display: grid; grid-template-columns: minmax(184px, 1fr) 128px 112px 104px repeat(4, 46px) 84px 32px;
+  align-items: center; gap: 8px; padding: 12px 16px; border-radius: var(--radius);
+  background: var(--panel); border: 1px solid var(--line); cursor: pointer;
+}
+.game:hover { border-color: var(--line-2); background: #221f27; }
+.game .when { font-weight: 550; }
+.game .when small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; margin-top: 2px; }
+.game .mode { color: var(--muted); }
+.game .stat { text-align: right; font-variant-numeric: tabular-nums; }
+.game .stat small { display: block; color: var(--faint); font-size: 11px; }
+.empty { padding: 40px; text-align: center; color: var(--muted); border: 1px dashed var(--line-2); border-radius: var(--radius); }
+
+/* ---------- report ---------- */
+.report-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 14px; }
+.report-head > .btn, .report-head .totals { flex: none; }
+.report-head .totals { margin-left: auto; display: flex; gap: 22px; }
+.total { text-align: right; }
+.total b { display: block; font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.total small { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .5px; }
+.total.e b { color: var(--elim); } .total.d b { color: var(--death); }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.tab { padding: 9px 14px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; border-top: 0; border-left: 0; border-right: 0; }
+.tab.active { color: var(--text); border-bottom-color: var(--accent); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { padding: 5px 11px; border-radius: 99px; border: 1px solid var(--line-2); background: transparent; cursor: pointer; font-size: 12.5px; color: var(--muted); }
+.chip.active { background: var(--panel-2); color: var(--text); border-color: #5a5464; }
+
+.replay { display: grid; grid-template-columns: 1fr 360px; gap: 14px; min-height: 0; }
+.player { background: #000; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); position: relative; aspect-ratio: var(--va, 16 / 9); width: 100%; }
+.player video { width: 100%; height: 100%; display: block; background: #000; object-fit: contain; }
+.player .overlay { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); background: rgba(0,0,0,.6); text-align: center; padding: 20px; }
+.stage { width: min(100%, calc((100vh - 456px) * var(--va, 16 / 9))); min-width: 420px; }
+.controls { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.controls .time { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 110px; }
+.controls select { background: var(--panel-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 7px; padding: 5px 6px; }
+/* Team-coloured kill/death icons (white silhouettes tinted via mask) */
+.ti { display: inline-block; width: 15px; height: 15px; background-color: currentColor; -webkit-mask: var(--ic-elim) center / contain no-repeat; mask: var(--ic-elim) center / contain no-repeat; vertical-align: -3px; flex: none; }
+.ti.death { -webkit-mask-image: var(--ic-death); mask-image: var(--ic-death); }
+.viewbar { align-items: center; }
+.viewbar .spacer { flex: 1; }
+.menu-wrap { position: relative; }
+.menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; width: 250px; background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 8px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.45); font-size: 12.5px; }
+.menu label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.menu .note { margin-top: 6px; }
+.menu-more { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line-2); }
+/* Hovering a scoreboard player: fade everything not involving them. */
+.ev { transition: opacity .12s; }
+.events.focus .ev:not(.hl) { opacity: .3; }
+.events.focus .ev.hl { background: var(--panel-2); }
+.board { margin-top: 14px; }
+.board .row { gap: 12px; margin-bottom: 8px; }
+table.sb { width: 100%; }
+table.sb td.nm, table.sb th:first-child { text-align: left; }
+table.sb tr.bt td { padding-top: 10px; border-bottom: 2px solid var(--tc); font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
+table.sb .bt-r { float: right; font-variant-numeric: tabular-nums; color: var(--text); text-transform: none; }
+table.sb tr.bp { background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 16%, transparent), transparent 70%); cursor: pointer; }
+table.sb tr.bp.you { background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 32%, transparent), transparent 80%); }
+table.sb tr.bp:hover, table.sb tr.bp.on { background: color-mix(in srgb, var(--tc) 30%, transparent); }
+table.sb td.sb-vs { white-space: nowrap; } table.sb :is(td.sb-vs, th:nth-child(2)) { text-align: left; } table.sb .sb-vs .rel { vertical-align: middle; }
+table.sb .rel { display: inline-flex; align-items: center; gap: 2px; margin-right: 8px; font-variant-numeric: tabular-nums; }
+table.sb .rel .ti { width: 13px; height: 13px; }
+.map { color: var(--muted); font-weight: 500; }
+.lv { color: var(--muted); font-size: 14px; }
+.ev .icw { display: grid; place-items: center; width: 16px; }
+.ev .tn { font-weight: 600; }
+.ev .arrow { color: var(--faint); margin: 0 2px; }
+.ev.kill, .ev.lobby, .ev.cash { font-size: 12.5px; }
+.ev.kill .t, .ev.lobby .t, .ev.cash .t { opacity: .8; }
+/* Vaults and cashouts: a small coin in the team's colour, on its own row under
+   the deaths. A ring until the money is in. */
+.coin { display: inline-grid; place-items: center; box-sizing: border-box; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--c); color: var(--c); font-size: 8px; line-height: 1; font-weight: 700; }
+.coin.paid { background: var(--c); color: #fff; }
+.ev .late { color: var(--faint); margin-left: 6px; }
+.teams-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 12px; }
+.team-card { background: var(--panel-2); border: 1px solid var(--line); border-left: 4px solid; border-radius: 9px; padding: 10px 12px; }
+table.stats.compact th, table.stats.compact td { padding: 5px 6px; font-size: 12.5px; }
+/* Player: click to pause, fullscreen */
+.player { cursor: pointer; }
+.player .flash { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,.55); color: #fff; font-size: 28px; width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; pointer-events: none; }
+.player .flash.go { animation: flash .6s ease-out forwards; }
+@keyframes flash { from { opacity: 1; transform: translate(-50%, -50%) scale(.9); } to { opacity: 0; transform: translate(-50%, -50%) scale(1.25); } }
+/* Fullscreen is a proper player: video edge to edge, timeline and controls
+   floating over the bottom, hidden while idle. */
+main:fullscreen { overflow: hidden; }
+:fullscreen .stage { background: #000; width: 100vw; height: 100vh; max-width: none; padding: 0; position: fixed; inset: 0; z-index: 100; display: block; }
+:fullscreen .stage .player { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; }
+:fullscreen .stage .player video { object-fit: contain; }
+:fullscreen .stage .chips, :fullscreen .stage .keys, :fullscreen .stage #board { display: none; }
+:fullscreen .stage .hud { position: absolute; left: 0; right: 0; bottom: 0; padding: 70px 28px 16px; background: linear-gradient(to bottom, transparent, rgba(0,0,0,.6) 35%, rgba(0,0,0,.88)); transition: opacity .25s; }
+:fullscreen .stage.idle .hud { opacity: 0; pointer-events: none; }
+:fullscreen .stage.idle { cursor: none; }
+
+.side { display: flex; flex-direction: column; min-height: 0; max-height: calc(100vh - 210px); }
+.side .panel { padding: 12px; }
+.side-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+.side-stats div b { display: block; font-size: 19px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.side-stats div small { color: var(--muted); font-size: 11px; }
+.side-stats .e b { color: var(--elim); } .side-stats .d b { color: var(--death); }
+.events { overflow: auto; flex: 1; margin-top: 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.ev { display: grid; grid-template-columns: 50px 16px 1fr auto; gap: 8px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--line); cursor: pointer; font-size: 13px; }
+.ev:hover { background: var(--panel-2); }
+.ev.now { background: rgba(240,68,90,.08); box-shadow: inset 2px 0 0 var(--accent); }
+.ev .t { color: var(--muted); font-variant-numeric: tabular-nums; }
+.ev .ico { width: 10px; height: 10px; border-radius: 2px; }
+.ev .ico.elim { background: var(--elim); } .ev .ico.death { background: var(--death); } .ev .ico.bookmark { background: var(--bookmark); border-radius: 50%; }
+.ev .ico.assist { background: var(--assist); border-radius: 50%; } .ev .ico.revive { background: var(--revive); border-radius: 50%; }
+.ev .ico.round { background: var(--line-2); }
+.ev .what small { display: block; color: var(--faint); font-size: 11.5px; margin-top: 1px; }
+.ev.disputed .what, .ev.removed .what { text-decoration: line-through; color: var(--faint); }
+.ev.inferred .ico { background: repeating-linear-gradient(45deg, var(--inferred) 0 2px, transparent 2px 4px); }
+.ev .acts { display: flex; gap: 2px; opacity: 0; }
+.ev:hover .acts { opacity: 1; }
+.ev-round { padding: 6px 10px; font-size: 11.5px; color: var(--faint); text-transform: uppercase; letter-spacing: .5px; background: #1b1820; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+.st { font-size: 10.5px; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--line-2); color: var(--muted); margin-left: 6px; font-weight: 600; letter-spacing: .2px; }
+.st.confirmed { color: var(--elim); border-color: rgba(63,211,138,.35); }
+.st.inferred { color: var(--inferred); border-color: rgba(233,162,59,.4); }
+.st.disputed, .st.removed { color: var(--death); border-color: rgba(255,93,93,.3); }
+
+table.stats { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.stats th, table.stats td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: right; }
+table.stats th { color: var(--faint); font-weight: 500; font-size: 11.5px; text-transform: uppercase; letter-spacing: .5px; }
+table.stats th:first-child, table.stats td:first-child { text-align: left; }
+table.stats tr.total td { font-weight: 650; border-top: 1px solid var(--line-2); }
+table.stats td.e { color: var(--elim); } table.stats td.d { color: var(--death); }
+.note { color: var(--muted); font-size: 12.5px; }
+
+/* ---------- settings ---------- */
+input[type=text], input[type=number] { background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 8px; padding: 8px 10px; color: var(--text); font: inherit; width: 100%; max-width: 440px; }
+input:focus, select:focus, button:focus-visible { outline: 2px solid rgba(240,68,90,.55); outline-offset: 1px; }
+.seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 9px; overflow: hidden; }
+.seg button { padding: 8px 14px; background: transparent; border: 0; border-right: 1px solid var(--line-2); cursor: pointer; color: var(--muted); }
+.seg button:last-child { border-right: 0; }
+.seg button.active { background: var(--panel-2); color: var(--text); }
+.seg button small { display: block; font-size: 11px; color: var(--faint); }
+
+.toast { position: fixed; inset: auto 20px 20px auto; margin: 0; color: var(--text); background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 10px; padding: 12px 16px; box-shadow: 0 8px 30px rgba(0,0,0,.4); display: flex; gap: 12px; align-items: center; z-index: 90; }
+kbd { font-family: inherit; font-size: 11px; padding: 1px 5px; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 4px; color: var(--muted); }
+.keys { color: var(--faint); font-size: 11.5px; margin-top: 8px; line-height: 1.9; }
+
+/* Display type: Bahnschrift (ships with Windows; a DIN-style face like the
+   game's) squeezed to its condensed width, heavy and slanted like the in-game
+   headings. Body text uses its normal width. */
+:root { --fin: #D21F3C; --fin-2: #e8344f;
+  --font-body: "FR Saira Condensed", "Bahnschrift", "Segoe UI", system-ui, sans-serif;
+  --font-display: "FR Saira Extra Condensed", "Bahnschrift", "Segoe UI", sans-serif;
+  font-family: var(--font-body); font-weight: 500; }
+.brand span, h1, h2, .nav a, .tab, .chip, .btn {
+  font-family: var(--font-display); }
+/* Only titles are slanted, as in the game; numbers stay upright. */
+.brand span, h1, .nav a { font-style: italic; }
+.brand span { text-transform: uppercase; font-weight: 700; letter-spacing: .8px; font-size: 17px; }
+h1 { font-weight: 700; text-transform: uppercase; letter-spacing: .4px; font-size: 24px; }
+h2 { text-transform: uppercase; letter-spacing: .8px; font-weight: 700; font-size: 15px; border-left: 3px solid var(--fin); padding-left: 8px; }
+.tab { text-transform: uppercase; letter-spacing: .6px; font-weight: 600; font-size: 14px; }
+.tab.active { border-bottom-color: var(--fin); color: #fff; font-weight: 700; }
+.btn { letter-spacing: .3px; font-size: 14px; }
+.btn.primary { background: var(--fin); border-color: var(--fin); font-weight: 700; }
+.btn.primary:hover { background: var(--fin-2); }
+.chip { text-transform: uppercase; letter-spacing: .5px; font-weight: 600; }
+.chip.active { background: var(--fin); border-color: var(--fin); color: #fff; font-weight: 700; }
+.total b, .side-stats b { font-weight: 700; }
+.topbar { background: #161419; border-bottom: 3px solid var(--fin); }
+.brand { background: var(--fin); color: #fff; margin-left: -20px; height: 49px; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); padding: 6px 26px 6px 20px; }
+.nav a { color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .6px; font-size: 15px; border-radius: 0; border-bottom: 3px solid transparent; }
+.nav a.active { background: none; color: #fff; border-bottom-color: var(--fin); }
+.nav a:hover { background: none; color: #fff; }
+
+/* A stat pointed at: everything else fades. */
+.events.spot .ev:not(.lit) { opacity: .3; }
+.events.spot .ev.lit { background: var(--panel-2); }
+.side-stats [data-s] { cursor: default; border-radius: 8px; padding: 4px 0; transition: background .12s; }
+.side-stats [data-s]:hover { background: var(--panel-2); }
+
+/* Ranked: placement badge and RS (gold gains, grey losses, like the game). */
+:root { --rs-gain: #f5c33b; --rs-loss: #9aa1ab; }
+.rs { font-weight: 700; font-variant-numeric: tabular-nums; cursor: default; white-space: nowrap; }
+.rs.up { color: var(--rs-gain); } .rs.down { color: var(--rs-loss); }
+.game .result { display: flex; align-items: center; gap: 8px; }
+.game .result .rs { font-size: 14px; }
+.total.rs.up b { color: var(--rs-gain); } .total.rs.down b { color: var(--rs-loss); }
+
+/* Map leads each game row (a banner will replace it later). */
+.game .mapname { font-family: var(--font-display); font-weight: 700; font-size: 17px; text-transform: uppercase; letter-spacing: .4px; color: #fff; }
+.game .mapname.none { color: var(--faint); font-weight: 600; }
+
+/* Build letter (L/M/H) in front of a scoreboard name. */
+.sb .bld { display: inline-block; width: 16px; margin-right: 6px; text-align: center; font-family: var(--font-display); font-weight: 700; color: var(--muted); }
+
+/* Window chrome: the top bar is the title bar. */
+html, body { user-select: none; -webkit-user-select: none; }
+input, textarea { user-select: text; -webkit-user-select: text; }
+.topbar { padding-right: 0; }
+.topbar .nav { margin-right: 6px; }
+.winctl { display: flex; align-self: stretch; margin-left: 4px; }
+.winctl button { width: 46px; height: 100%; border: 0; background: none; color: var(--muted); display: grid; place-items: center; cursor: default; }
+.winctl button svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1; }
+.winctl button:hover { background: rgba(255,255,255,.08); color: #fff; }
+.winctl button.close:hover { background: #c42b1c; color: #fff; }
+
+/* Volume: mute button plus a slim slider. */
+.vol { display: inline-flex; align-items: center; gap: 6px; }
+.vol .btn.icon { padding: 6px 8px; display: grid; place-items: center; }
+.vol .btn.icon svg { width: 16px; height: 16px; }
+.vol input[type=range] { width: 80px; accent-color: var(--fin); }
+
+/* Alignment: status title centred on its icon; round info beside the map. */
+.game .when { align-self: center; }
+
+/* ================= Ranked readout ================= */
+.seg.small button { padding: 5px 11px; font-size: 12px; }
+
+/* Scoreboard: fixed columns so names don't reflow the table between rounds. */
+table.sb { table-layout: fixed; }
+table.sb col.c-nm { width: 30%; } table.sb col.c-vs { width: 13%; } table.sb col.c-n { width: 6%; } table.sb col.c-s { width: 11%; }
+table.sb td.nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#board > .panel.board { min-height: inherit; box-sizing: border-box; }
+/* Every player row the same height, with or without "You vs" icons. */
+table.sb tr.bp td { height: 31px; padding-top: 0; padding-bottom: 0; vertical-align: middle; }
+table.sb .rel { line-height: 1; }
+
+/* A pinned stat (click): stays highlighted while the feed is filtered to it. */
+.side-stats [data-s] { cursor: pointer; }
+.side-stats [data-s].pinned { background: var(--panel-2); box-shadow: inset 0 -2px 0 var(--fin); }
+
+/* ================= Games list: map identity, after the loading screen ======
+   The map's name on its block colour (the loading screen's), fading out into
+   the stats, with the map's promo still faded in behind the whole entry. */
+.game { position: relative; isolation: isolate; overflow: hidden; }
+
+/* Best moments above the replay's video. */
+.moments:empty, :fullscreen .stage .moments { display: none; }
+
+/* Game page header: the same map banner. */
+/* The lines under the title carry their own colours (red, yellow, grey), which
+   no map colour goes with: they stand on the page's dark. */
+
+/* ================= Status card (mirrors the Storage card) ================= */
+.st-badge { position: absolute; top: -2px; right: -3px; min-width: 15px; height: 15px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: #e0a43a; color: #1D1A20; font: 700 10px/15px var(--font-display); text-align: center; }
+.st-warns { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line-2); color: #e0a43a; font-size: 12px; line-height: 1.5; max-height: 140px; overflow: auto; }
+
+/* The toggle: a tab coming off the video's right edge, outside the frame. */
+.pwrap { display: flex; align-items: center; }
+/* With the tab showing, the controls line up with the video, not the tab. */
+.pwrap > .player { flex: 1; min-width: 0; }
+:fullscreen .stage .pwrap { display: contents; }
+/* Fullscreen: the timeline and controls run the full width of the screen
+   (the theatre layout's width cap doesn't apply). */
+:fullscreen .replay .stage > .hud, :fullscreen .replay.theatre .stage > .hud { width: auto; max-width: none; justify-self: stretch; margin-top: 0; padding: 70px 28px 16px; box-sizing: border-box; }
+
+/* Filters: what Prev/Next step through. */
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; font-size: 11.5px; }
+.filters[hidden] { display: none; }
+.filters .fl-lab { color: var(--faint); text-transform: uppercase; letter-spacing: .5px; font-size: 10.5px; margin-right: 2px; }
+.filters .fchip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 6px 3px 9px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--fin) 55%, transparent); background: color-mix(in srgb, var(--fin) 16%, transparent); color: var(--text); font-size: 11.5px; cursor: pointer; }
+.filters .fchip span { font-size: 9px; opacity: .6; }
+.filters .fchip:hover span { opacity: 1; }
+.filters .fclear { padding: 3px 8px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--muted); font-size: 11.5px; cursor: pointer; }
+.filters .fclear:hover { color: var(--text); border-color: var(--line-2); background: var(--panel-2); }
+.sb tr.bp, .sb tr.bt { cursor: pointer; }
+.sb tr.bp.gone td { opacity: .55; }
+.sb tr.bp.gone:hover td { opacity: 1; }
+.sb tr.bt:hover td b { text-decoration: underline; text-underline-offset: 3px; }
+.sb tr.bt.picked td { background: linear-gradient(90deg, color-mix(in srgb, var(--fin) 22%, transparent), transparent 60%); box-shadow: inset 3px 0 0 var(--fin); }
+.sb tr.bp.picked td { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fin) 70%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--fin) 70%, transparent); }
+.sb tr.bp.picked td:first-child { box-shadow: inset 3px 0 0 var(--fin), inset 0 1px 0 color-mix(in srgb, var(--fin) 70%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--fin) 70%, transparent); }
+.sb .rel[data-vs] { cursor: pointer; border-radius: 5px; padding: 1px 3px; margin: -1px 0; }
+.sb .rel[data-vs]:hover { background: rgba(255,255,255,.08); }
+.sb .rel[data-vs].on { background: color-mix(in srgb, var(--fin) 28%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fin) 70%, transparent); }
+
+/* Feed: stats, rank and events as one panel that moves with the layout. */
+.feedbox { padding: 14px 16px 0; overflow: hidden; }
+.fb-head { gap: 12px; margin-bottom: 12px; }
+.fb-head h2 { margin: 0; }
+.fb-head .viewbar { gap: 6px; }
+.feedbox .side-stats { padding-bottom: 10px; }
+.feedbox .events { margin: 0 -16px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+.feedbox .events .ev:last-child { border-bottom: 0; }
+
+/* Settings: which modes to record (Custom). */
+.st-link { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+
+/* RS entered by hand: the header figure opens a small editor under it. */
+.rs-edit { background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; cursor: pointer; border-radius: 6px; }
+.rs-edit:hover .total b { text-decoration: underline dotted; text-underline-offset: 4px; }
+.rs-pop { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: -4px 0 14px auto; padding: 10px 14px; width: fit-content; }
+.rs-pop[hidden] { display: none; }
+.rs-pop label { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+.rs-pop input { width: 96px; padding: 5px 8px; background: var(--panel-2); color: var(--text, #fff); border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: 14px; text-transform: none; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.rs-pop input::placeholder { color: var(--muted); }
+
+/* ================= Player controls =================
+   Flush with the stage: no container of their own, just a row under the
+   timeline. Transport on the left (a slanted Finals-red play/pause between
+   the event steps), the clock, then add, volume, speed and fullscreen.
+   Icons are SVG at one size and weight. */
+.controls { gap: 2px; margin-top: 6px; padding: 0; flex-wrap: nowrap; }
+.pc-btn { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 8px; background: none; color: #c8c5cc; cursor: pointer; transition: background .15s, color .15s; }
+.pc-btn svg { width: 19px; height: 19px; display: block; }
+.pc-btn:hover:not(:disabled) { background: rgba(255,255,255,.07); color: #fff; }
+.pc-btn:disabled { opacity: .35; cursor: default; }
+/* Play/pause: a rounded box slanted like the game's headings; the icon
+   stays upright and centred. */
+.pc-play { display: grid; place-items: center; width: 46px; height: 32px; margin: 0 6px; padding: 0; border: 0; border-radius: 6px; background: var(--fin); color: #fff; cursor: pointer; transform: skewX(-14deg); transition: background .15s; }
+.pc-play svg { width: 19px; height: 19px; display: block; transform: skewX(14deg); }
+.pc-play:hover { background: var(--fin-2); }
+.pc-time { margin-left: 10px; font-family: var(--font-display); font-size: 15px; letter-spacing: .3px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pc-time b { color: var(--text); font-weight: 600; }
+/* Volume: the slider opens out of the speaker on hover. */
+.vol { gap: 0; }
+.vol input[type=range] { width: 0; opacity: 0; margin: 0; transition: width .2s ease, opacity .2s ease, margin .2s ease; }
+.vol:hover input[type=range], .vol:focus-within input[type=range] { width: 84px; opacity: 1; margin: 0 8px 0 4px; }
+.vol input[type=range] { -webkit-appearance: none; appearance: none; height: 18px; background: none; cursor: pointer; --v: 100%; }
+.vol input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, #fff 0 var(--v), rgba(255,255,255,.18) var(--v) 100%); }
+.vol input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.5); transition: transform .12s; }
+.vol input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.15); }
+.vol input[type=range]:focus { outline: none; }
+/* Speed: the current rate, red when it isn't 1x. Menus open upward. */
+.pc-speed { width: auto; min-width: 40px; padding: 0 8px; font-family: var(--font-display); font-weight: 700; font-size: 14px; letter-spacing: .3px; font-variant-numeric: tabular-nums; }
+.pc-speed.on { color: var(--fin-2); }
+.pc-menu { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 30; display: flex; flex-direction: column; min-width: 72px; padding: 4px; background: #322e38; border: 1px solid var(--line-2); border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,.55); }
+.pc-menu[hidden] { display: none; }
+.pc-menu button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 10px; border: 0; border-radius: 7px; background: none; color: var(--muted); cursor: pointer; font-family: var(--font-display); font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pc-menu button:hover { background: rgba(255,255,255,.07); color: #fff; }
+.pc-menu button.active { color: var(--ink); background: var(--white); }
+.pc-menu.pc-adds { min-width: 140px; }
+.pc-menu.pc-adds button { justify-content: flex-start; font-size: 13px; letter-spacing: .4px; text-transform: uppercase; }
+.pc-menu.pc-adds .ti { width: 13px; height: 13px; vertical-align: 0; }
+.pc-menu.pc-adds svg { width: 13px; height: 13px; color: var(--bookmark); }
+/* The sound choice under the controls, and behind the clipper's Sound button:
+   three picks, and a mute and a slider per separate track. */
+.menu-wrap[hidden], .snd[hidden] { display: none; }
+.snd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 8px; }
+.snd .seg button { font-family: var(--font-display); font-weight: 600; font-size: 13px; letter-spacing: .3px; white-space: nowrap; }
+.snd .seg button.active { background: var(--white); color: var(--ink); }
+.snd.none > :not(.snd-note), .snd-note:empty { display: none; }
+.snd-note { color: var(--muted); font-size: 12.5px; }
+.clipper .snd { margin: 0; }
+.clipper .mix-row { flex-basis: 100%; max-width: none; }
+.mix-row { display: flex; flex: 1 1 128px; min-width: 0; max-width: 220px; align-items: center; gap: 4px; }
+.mix-row[hidden] { display: none; }
+.mix-mute { width: 24px; height: 24px; flex: none; }
+.mix-mute svg { width: 16px; height: 16px; }
+.mix-name { color: var(--muted); font-family: var(--font-display); font-weight: 600; font-size: 13px; letter-spacing: .4px; text-transform: uppercase; white-space: nowrap; min-width: 34px; }
+.mix-row input[type=range] { flex: 1; width: 0; min-width: 40px; -webkit-appearance: none; appearance: none; height: 18px; background: none; cursor: pointer; --v: 100%; }
+.mix-row input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, #fff 0 var(--v), rgba(255,255,255,.18) var(--v) 100%); }
+.mix-row input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
+.mix-row input[type=range]:focus { outline: none; }
+.player .flash { font-size: 0; width: 76px; height: 76px; background: rgba(22,20,25,.6); backdrop-filter: blur(6px); }
+.player .flash svg { width: 32px; height: 32px; }
+
+/* ================= Who was it? ================= */
+.who-btn { display: inline-grid; place-items: center; width: 22px; height: 22px; margin: -3px 0 -3px 6px; padding: 0; vertical-align: middle; border: 1px dashed color-mix(in srgb, var(--inferred) 60%, transparent); border-radius: 6px; background: color-mix(in srgb, var(--inferred) 10%, transparent); color: var(--inferred); cursor: pointer; transition: background .15s, border-color .15s; }
+.who-btn svg, .ev .acts .pen svg { width: 13px; height: 13px; display: block; }
+.who-btn:hover { background: color-mix(in srgb, var(--inferred) 22%, transparent); border-style: solid; }
+.ev .acts .pen { display: grid; place-items: center; }
+.ev.editing { background: var(--panel-2); box-shadow: inset 2px 0 0 var(--inferred); }
+.who-pop { position: fixed; z-index: 50; width: min(440px, calc(100vw - 16px)); padding: 10px; background: #302c36; border: 1px solid var(--line-2); border-radius: 12px; box-shadow: 0 16px 40px rgba(0,0,0,.6); }
+.who-pop .wp-head { padding: 2px 4px 8px; font-family: var(--font-display); font-weight: 700; font-size: 14px; letter-spacing: .6px; text-transform: uppercase; color: var(--text); }
+.who-pop .wp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.who-pop .wp-th { padding: 0 6px 4px; font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who-pop .wp-p { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px; border: 0; border-radius: 7px; background: none; color: var(--text); font-size: 13px; text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who-pop .wp-p i { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.who-pop .wp-p:hover { background: rgba(255,255,255,.07); }
+.who-pop .wp-p.cur { background: color-mix(in srgb, var(--fin) 22%, transparent); }
+.who-pop .wp-foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.who-pop .wp-foot .wp-self { width: auto; }
+.who-pop .wp-auto { padding: 5px 10px; border: 1px solid var(--line-2); border-radius: 7px; background: none; color: var(--muted); font-size: 12px; cursor: pointer; }
+.who-pop .wp-auto:hover { color: #fff; background: var(--panel-2); }
+
+/* Stats tab: timeline marks and log rows open the replay there. */
+.stats tr.jump { cursor: pointer; }
+.stats tr.jump:hover td { background: var(--panel-2); }
+
+/* ================= Type roles =================
+   Mapped from the brand sheet. Last in the file so it settles every
+   earlier weight: the body family has 500 and 700 (anything from 550 up is
+   Bold), the display family 400 and 800 italic. */
+input, select, textarea, button { font-family: var(--font-body); }
+/* Headers and subheaders: Extra Condensed ExtraBold Italic. */
+.brand span, h1, h2, .game .mapname, .who-pop .wp-head {
+  font-family: var(--font-display); font-style: italic; font-weight: 800; }
+h1 { font-size: 27px; letter-spacing: .3px; }
+h2 { font-size: 17px; letter-spacing: .6px; }
+/* The app's name is spelled "Showcase", never all in capitals. */
+.brand span { text-transform: none; }
+.brand span { font-size: 19px; letter-spacing: .6px; }
+.game .mapname { font-size: 19px; }
+/* Buttons, tabs, chips, nav links, player readouts: Extra Condensed Italic;
+   ExtraBold Italic where they're the emphasis (primary, active). */
+.btn, .tab, .chip, .nav a, .pc-speed, .pc-time, .pc-menu button, .filters .fchip, .filters .fclear {
+  font-family: var(--font-display); font-style: italic; font-weight: 400; }
+.btn { font-size: 15px; letter-spacing: .3px; }
+.tab, .nav a { font-size: 16px; letter-spacing: .5px; }
+.chip { font-size: 13.5px; }
+.btn.primary, .tab.active, .chip.active, .nav a.active, .pc-speed.on, .pc-menu button.active { font-weight: 800; }
+.pc-time { font-size: 16px; }
+.pc-time b { font-weight: 800; }
+.pc-speed { font-size: 15px; }
+.pc-menu button { font-size: 15px; }
+/* Body emphasis: Condensed Bold. */
+.ev .tn, .sb tr.bt td b, .kv b, b, strong { font-weight: 700; }
+/* Numbers in tables and stats: upright Condensed with tabular figures. */
+.total b, .side-stats b, .side-stats div b, .rs, .st-badge, .sb .bld, .num, table.stats td {
+  font-family: var(--font-body); font-style: normal; font-variant-numeric: tabular-nums; }
+.total b, .side-stats div b, .rs, .st-badge, .sb .bld { font-weight: 700; }
+
+/* ================= Motion =================
+   Tokens shared with the Motion helper in app.js. Quick and ease-out;
+   transform and opacity only. Reduced motion: everything is instant. */
+:root { --dur-fast: 140ms; --dur: 200ms; --ease-out: cubic-bezier(.2, .7, .2, 1); --ease-inout: cubic-bezier(.4, 0, .2, 1); }
+@keyframes fr-pop { from { opacity: 0; scale: .96; } }
+@keyframes fr-fade-in { from { opacity: 0; } }
+@keyframes fr-toast-in { from { opacity: 0; translate: 0 12px; } }
+@keyframes fr-toast-out { to { opacity: 0; translate: 0 12px; } }
+/* Menus and popovers open from their anchor. */
+.pc-menu:not([hidden]) { animation: fr-pop var(--dur-fast) var(--ease-out); transform-origin: 50% 100%; }
+.menu:not([hidden]) { animation: fr-pop var(--dur-fast) var(--ease-out); transform-origin: 100% 0; }
+.who-pop { animation: fr-pop var(--dur-fast) var(--ease-out); transform-origin: 100% 0; }
+.rs-pop:not([hidden]) { animation: fr-pop var(--dur-fast) var(--ease-out); transform-origin: 100% 0; }
+/* Toasts slide up in and back down out. */
+.toast:not([hidden]) { animation: fr-toast-in var(--dur) var(--ease-out); }
+.toast.out { animation: fr-toast-out var(--dur-fast) var(--ease-inout) forwards; }
+/* What a click opens or does answers the mouse, the same everywhere. Pressed, it
+   goes in a little at once and comes back when let go. A card also rises under
+   the mouse and its picture comes nearer. These use scale and translate, so what
+   an element does with transform stays its own. */
+:is(button, .btn, .nav a, a.tab, [role=menuitem]) { transition: scale var(--dur-fast) var(--ease-out), background-color .15s, border-color .15s, color .15s, opacity .15s; }
+:is(button, .btn, .nav a, a.tab, [role=menuitem]):active:not(:disabled, [aria-disabled=true]) { scale: .96; transition-duration: 40ms; }
+:is(a.hm-card, .gl, .hs-tile, a.pg-stat, a.pg-more, .hm-pick button, .pk-go, .cd-s) { transition: translate var(--dur) var(--ease-out), scale var(--dur-fast) var(--ease-out), background-color .15s, box-shadow .15s; }
+:is(a.hm-card, .gl, a.pg-stat, a.pg-more):is(:hover, :focus-visible, :has(:focus-visible)) { translate: 0 -4px; }
+/* The slanted ones on Home and the clips on Highlights grow instead, in their place,
+   in front of the others. */
+@media (prefers-reduced-motion: no-preference) { .hm-pick button:is(:hover, :focus-visible), .hs-tile.up { scale: 1.05; z-index: 1; } }
+:is(a.hm-card, .gl, .hs-tile, a.pg-stat, a.pg-more, .hm-pick button, .pk-go, .cd-s):active:not(:has(button:not(.hs-clip):active)) { scale: .985; translate: 0 0; transition-duration: 40ms; }
+.hs-clip:active { scale: 1 !important; }
+.hm-card .pic { overflow: hidden; }
+:is(a.hm-card .pic, .gl-pic, .hs-clip .shot)::before, :is(.gl-pic, .hs-clip .shot) > * { transition: scale .5s var(--ease-out); }
+:is(a.hm-card:hover .pic, .gl:hover .gl-pic, .hs-clip:hover .shot)::before, :is(.gl:hover .gl-pic, .hs-clip:hover .shot) > * { scale: 1.05; }
+/* Marked just now (kept, saved, a thumb): its sign gives a small bounce. */
+[data-hit][aria-pressed=true] svg { animation: fr-hit .32s var(--ease-out); } @keyframes fr-hit { 35% { scale: 1.35; } }
+/* The white plate behind the page you are on slides to the next one. */
+.nav { position: relative; }
+.nav a { z-index: 1; }
+.nav a.active { anchor-name: --page; }
+.nav:has(.active)::before { content: ""; position: absolute; position-anchor: --page; top: 0; bottom: 0; left: anchor(left); right: anchor(right); background: var(--white); clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); transition: left var(--dur-slow, 320ms) var(--ease-out), right var(--dur-slow, 320ms) var(--ease-out); }
+/* Dragged, not pressed. */
+:is(.rl-view, .rl-over) :is(button, i):active { scale: none; }
+/* Tabs: one bar slides under the active tab. */
+.tabs { position: relative; }
+.tab, .tab.active { border-bottom-color: transparent; }
+.tabs .tab-ind { position: absolute; left: 0; bottom: -1px; width: 100px; height: 2px; background: var(--fin); transform-origin: 0 0; transition: transform var(--dur) var(--ease-out); pointer-events: none; }
+/* Feed: the "now" highlight is one strip that glides between rows. */
+.events { position: relative; }
+.ev.now { background: none; box-shadow: none; }
+.events .now-ind { position: absolute; left: 0; right: 0; top: 0; z-index: 0; pointer-events: none; background: rgba(240,68,90,.08); box-shadow: inset 2px 0 0 var(--accent); transition: transform var(--dur) var(--ease-out), height var(--dur) var(--ease-out); }
+.events .ev { position: relative; z-index: 1; }
+/* The copy of a page that fades out: of a long list only what shows is drawn. */
+.leaving .game { content-visibility: auto; contain-intrinsic-size: auto 73px; }
+/* The still that covers the video while the next file loads. */
+.player canvas.hold { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; background: #000; }
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur: 0ms; }
+  *, *::before, *::after { animation-duration: 0ms !important; animation-delay: 0ms !important; transition-duration: 0ms !important; }
+}
+
+/* ================= Scrollbars =================
+   The app is dark throughout: native controls follow (no white scrollbars
+   or form widgets), and scrollbars are slim and quiet, brighter under the
+   mouse. */
+:root { color-scheme: dark; }
+::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .14); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; min-height: 40px; }
+::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, .26); }
+::-webkit-scrollbar-thumb:active { background-color: rgba(255, 255, 255, .34); }
+::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-button { display: none; }
+
+/* The level bar beside a mic picker. */
+.mic-bar { flex: 0 1 140px; height: 6px; border-radius: 4px; background: var(--panel-2); overflow: hidden; }
+.mic-bar i { display: block; height: 100%; width: 0; background: var(--elim); border-radius: 4px; transition: width .1s linear; }
+
+/* Keep game and Export video, at the end of the game page's tab row. */
+.tabs .export-btn, .tabs .keep-btn { align-self: center; margin-bottom: 6px; }
+.tabs .keep-btn { margin-left: auto; margin-right: 6px; }
+.keep-btn.on { color: var(--bookmark); border-color: color-mix(in srgb, var(--bookmark) 45%, transparent); }
+.tabs .export-btn:disabled { opacity: .75; cursor: default; }
+
+/* Kills and deaths still to come from the recording (Stage 3). */
+.reading-tag { color: var(--bookmark); font-style: italic; }
+.game .mode .reading-tag { display: block; font-size: 12px; white-space: nowrap; }
+.report-head .read-how { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.report-head .read-how.reading-tag { color: var(--bookmark); }
+.report-head .read-check { font-size: 12.5px; color: var(--inferred); margin-top: 4px; }
+.report-head .read-check b { font-weight: 600; }
+.report-head .read-check ul { margin: 2px 0 0; padding-left: 16px; }
+.report-head .read-check.ok { color: var(--muted); }
+
+/* The clipper: its buttons, and the strip under the timeline for who picked
+   that (ui/clip.js). On the timeline itself, see pages.css. */
+.pc-clip[hidden], .clipper[hidden], .cl-head[hidden] { display: none; }
+.pc-clip { display: inline-flex; align-items: center; gap: 7px; width: auto; padding: 0 12px; font-family: var(--font-display); font-weight: 700; font-size: 14px; letter-spacing: .5px; text-transform: uppercase; }
+.pc-clip.on { color: #1D1A20; background: var(--bookmark); }
+.pc-clip.on:hover:not(:disabled) { color: #1D1A20; background: #ffd368; }
+
+.clipper { position: relative; container-type: inline-size; cursor: default; }
+/* Which piece of the timeline the strip shows: from there down to its ends. */
+.cl-lens { display: block; width: 100%; height: 12px; fill: rgba(255,255,255,.07); }
+.cl-time { display: flex; align-items: baseline; gap: 8px; margin-right: 8px; white-space: nowrap; }
+.cl-len { font-family: var(--font-display); font-weight: 800; font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--bookmark); }
+.cl-len.max { color: var(--fin-2); }
+.cl-max { color: var(--muted); font-size: 13px; }
+.cl-strip { position: relative; height: 50px; background: #19171c; border: 1px solid var(--line); border-radius: 8px; user-select: none; touch-action: none; overflow: hidden; cursor: pointer; container-type: inline-size; }
+.cl-tick { position: absolute; bottom: 3px; transform: translateX(-50%); font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; pointer-events: none; }
+.cl-tick::before { content: ""; position: absolute; left: 50%; bottom: 16px; height: 60px; width: 1px; background: var(--line); }
+.cl-ev { position: absolute; top: 6px; width: 20px; height: 20px; transform: translateX(-50%); pointer-events: none; }
+.cl-ev.death { top: 9px; }
+.cl-ev.dot { width: 9px; height: 9px; top: 12px; border-radius: 50%; }
+.cl-box { position: absolute; top: 0; bottom: 0; border: 2px solid var(--bookmark); border-left-width: 0; border-right-width: 0; background: color-mix(in srgb, var(--bookmark) 14%, transparent); cursor: grab; }
+.cl-box:active { cursor: grabbing; }
+.cl-h { position: absolute; top: -2px; bottom: -2px; width: 14px; background: var(--bookmark); cursor: ew-resize; display: grid; place-items: center; z-index: 2; }
+.cl-h::after { content: ""; width: 2px; height: 20px; border-radius: 2px; background: rgba(29,26,32,.65); }
+/* Beside the clip. With no room left there (--l, --r: how much of the strip, in %), over its end. */
+.cl-h.in { left: max(-14px, var(--l) * -1cqw); border-radius: 7px 0 0 7px; } .cl-h.out { right: max(-14px, var(--r) * -1cqw); border-radius: 0 7px 7px 0; }
+.cl-h:hover, .cl-h:focus-visible { background: #ffd368; outline: none; }
+.cl-head { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; transform: translateX(-1px); pointer-events: none; z-index: 3; }
+.cl-row { display: flex; align-items: center; gap: 6px 10px; margin-top: 8px; flex-wrap: wrap; }
+.cl-row .btn { padding: 6px 14px; font-size: 15px; }
+.cl-row .btn.primary { min-width: 140px; justify-content: center; }
+@container (max-width: 780px) { .cl-max { display: none; } .cl-row { column-gap: 8px; } }
+@container (max-width: 600px) { .cl-row .spacer { display: none; } .cl-row .btn.primary { flex: 1; } }
+.clipper.busy .cl-strip, .clipper.busy .cl-row .menu-wrap { opacity: .5; pointer-events: none; }
+.cl-row .menu-wrap { position: static; }
+.cl-pop { position: absolute; z-index: 5; right: 0; bottom: calc(100% + 4px); width: 330px; padding: 12px; background: #322e38; border: 1px solid var(--line-2); border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,.55); }
+.cl-gap { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, #2c2832 0 5px, #19171c 5px 10px); }
+
+#dash-storage .st-line { margin-top: 4px; }
+#dash-storage .st-line.warn { color: var(--inferred); }
+button.st-link { border: 0; padding: 0; background: none; font: inherit; cursor: pointer; }
+/* A game that is in two folders. */
+dialog.ask { width: min(520px, calc(100vw - 48px)); padding: 20px 22px; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--panel); color: var(--text); font: inherit; }
+dialog.ask::backdrop { background: rgb(0 0 0 / .6); }
+dialog.ask h2 { margin: 0 0 10px; }
+dialog.ask p { margin: 0 0 16px; line-height: 1.45; font-size: 15px; }
+dialog.ask b { overflow-wrap: anywhere; }
+dialog.ask ul { margin: 0 0 14px; padding: 0; list-style: none; font-size: 18px; line-height: 1.55; }
+.ask-btns { display: flex; flex-wrap: wrap; gap: 8px; }
