@@ -1,0 +1,125 @@
+[package]
+name = "finals-tracker"
+version = "0.6.2"
+edition = "2024"
+description = "Lightweight auto-recorder and match reporter for THE FINALS"
+default-run = "finals-tracker" # the exe keeps the app's old name: see src/identity.rs
+license = "GPL-3.0-or-later"
+repository = "https://github.com/QuentinSoftpaw/finals-replay"
+homepage = "https://github.com/QuentinSoftpaw/finals-replay"
+authors = ["QuentinSoftpaw", "Showcase fork"]
+
+[[bin]]
+name = "finals-tracker"
+path = "src/main.rs"
+
+[[bin]]
+name = "hud-replay"
+path = "src/bin/hud_replay.rs"
+required-features = ["tools"] # the developer's tool: never in the installer
+
+[lib]
+name = "finals_core"
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1"
+chrono = { version = "0.4", features = ["serde"] }
+crossbeam-channel = "0.5"
+log = "0.4"
+parking_lot = "0.12"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = ["tray-icon"] }
+# Only src/updates.rs may use it (tests/safety_guard.rs).
+tauri-plugin-updater = { version = "2", default-features = false, features = ["rustls-tls"] }
+# Our copy with the process-opening helper removed (vendor/windows-capture/VENDORED.md).
+windows-capture = { path = "vendor/windows-capture" }
+windows-core = "0.62"
+ab_glyph = { version = "0.2.32", optional = true }
+# PaddleOCR trial (feature "paddle"): runs on the ONNX runtime Windows ships (1.17), so pinned to the ort release made for it.
+ort = { version = "=2.0.0-rc.2", default-features = false, features = ["load-dynamic", "ndarray"], optional = true }
+ort-sys = { version = "=2.0.0-rc.2", default-features = false, optional = true }
+ndarray = { version = "0.15", optional = true }
+
+[features]
+# Builds hud-replay too: cargo build --release --features tools
+tools = ["dep:ab_glyph"]
+paddle = ["dep:ort", "dep:ort-sys", "dep:ndarray"]
+# Only for trying out an update beside the installed app (src/identity.rs).
+update-test = []
+
+[dependencies.windows]
+version = "0.62"
+features = [
+    "Foundation",
+    "Foundation_Collections",
+    "Globalization",
+    "Graphics_Capture",
+    "Graphics_DirectX_Direct3D11",
+    "Graphics_Imaging",
+    "Media_Core",
+    "Media_MediaProperties",
+    "Media_Ocr",
+    "Media_Transcoding",
+    "Security_Cryptography",
+    "Storage",
+    "Storage_Streams",
+    "System_Threading",
+    "Win32_Foundation",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D_Fxc",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Imaging",
+    "Win32_System_LibraryLoader",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Media_Audio",
+    "Win32_Media_KernelStreaming",
+    "Win32_Media_MediaFoundation",
+    "Win32_Media_Multimedia",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Time",
+    "Win32_System_DataExchange",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Memory",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_PropertiesSystem",
+    "Win32_System_Performance",
+    "Win32_System_Registry",
+    "Win32_Security",
+    "Win32_System_JobObjects", # only cardtry.rs, for the app's own copy of itself
+    "Win32_System_Threading",
+    "Win32_System_Variant",
+    "Win32_System_WinRT",
+    "Win32_System_WinRT_Direct3D11",
+    "Win32_UI_WindowsAndMessaging",
+]
+
+[dev-dependencies]
+tauri = { version = "2", features = ["test"] }
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "unwind"
+
+# Our copies without the made-up key presses (VENDORED.md in each).
+[patch.crates-io]
+tao = { path = "vendor/tao" }
+muda = { path = "vendor/muda" }

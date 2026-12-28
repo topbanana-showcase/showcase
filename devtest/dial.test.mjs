@@ -1,0 +1,104 @@
+// TEMPORARY-DIAL: "Help us make better highlights" (ui/dial.js): node --test devtest/dial.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+const { Dial } = createRequire(import.meta.url)("../ui/dial.js"), read = (f) => readFileSync(new URL("../ui/" + f, import.meta.url), "utf8").replace(/\r\n/g, "\n"), src = read("dial.js");
+
+test("coming back goes on with the first clip without an answer", () => {
+  const done = (c) => c === "x"; assert.equal(Dial.after(["x", "x", "", "x", ""], done, -1), 2); assert.equal(Dial.after(["x", "", "x", ""], done, 1), 3); assert.equal(Dial.after(["x", "x"], done, -1), -1);
+});
+test("every start plays to its end, and only then the next one starts by itself", () => {
+  const seen = new Set([0]); assert.equal(Dial.goesOn(0, 3, seen, false), 1); seen.add(1); assert.equal(Dial.goesOn(1, 3, seen, false), 2); seen.add(2); assert.equal(Dial.goesOn(2, 3, seen, false), -1);
+  assert.equal(Dial.goesOn(0, 3, seen, false), -1, "one that has played isn't played again by itself"); assert.equal(Dial.goesOn(0, 3, new Set([0]), true), -1, "nor after a pick");
+  // Nothing stops one before its end: only its button, another start, and leaving it.
+  const of = (f) => new RegExp("function " + f + "\\([\\s\\S]*?\\n  (?:\\}|function|const|//)").exec(src)[0];
+  assert.match(src, /f\.onStop = \(\) => over\(k\)/); assert.match(src, /film\.onpause = \(\) => \{ icons\(\); if \(atEnd\(k\)\) over\(k\); \}/); for (const f of ["time", "over", "pick", "paint", "why"]) assert.doesNotMatch(of(f), /pause\(/, f); assert.doesNotMatch(of("time"), /play\(/);
+  assert.equal(src.match(/\.pause\(\)/g).length, 2, "Home's own video, and another start");
+});
+// marks: what the app read, in seconds from the first elim.
+const clip = (marks, ...starts) => ({ now: 1, marks, starts: starts.map(([same, hp], k) => ({ id: k + 1, same, hp })) }), said = (c) => c.starts.map((_, k) => Dial.starts(c, k));
+test("the words over a video: only what happened there, plain and about as long as the other's", () => {
+  const all = [
+    [clip([["revive", -9.1]], [12.4, 249], [6.7, 249]), ["Starts 6 seconds earlier, before you revive a teammate.", "Starts right after you revive a teammate."]],
+    [clip([["revived", -9.1], ["hurt", -1, 30]], [3, 124], [10.4]), ["Starts right before your first elim.", "Starts 7 seconds earlier, before you get revived."]],
+    [clip([["hurt", -15, 239], ["hurt", -9.4, 24], ["mate_down", -4.1]], [3.2, 84], [8.4, 4], [19, 249]), ["Starts right before your first elim.", "Starts 5 seconds earlier, with 4 health left.", "Starts 16 seconds earlier, before you're almost taken down."]],
+    [clip([["hurt", -16.7, 52], ["mate_down", -13.2], ["hurt", -11.1, 27]], [4.4, 27], [20, 65], [14, 52]), ["Starts right before your first elim.", "Starts 16 seconds earlier, before you get hit.", "Starts 10 seconds earlier, before a teammate goes down."]],
+    [clip([["hurt", -12.4, 55], ["assist", -10.1]], [10, 55], [13.5, 93]), ["Starts right after you get an assist.", "Starts 4 seconds earlier, before you get an assist."]],
+    [clip([], [4, 200], [9, 200]), ["Starts right before your first elim.", "Starts 5 seconds earlier."]],
+    [clip([["hurt", -9.4, 24], ["hurt", -15, 239]], [8.4, 4], [19, 249]), ["Starts 8 seconds before your first elim, with 4 health left.", "Starts 11 seconds earlier, before you get hit."]],
+    [clip([], [8, 200], [12, 200]), ["Starts 8 seconds before your first elim.", "Starts 4 seconds earlier."]],
+  ];
+  for (const [c, want] of all) assert.deepEqual(said(c), want);
+  for (const l of all.flatMap(([c]) => said(c))) { assert.ok(l.length < 62, l); assert.doesNotMatch(l, /better|best|great|so you|app/i); }
+});
+test("blind: no page says which version the app made", () => {
+  const seen = src.slice(src.indexOf("function first("), src.indexOf("function next()")).replace(/facts\(c, cur\.saw\)/, ""); assert.doesNotMatch(seen, /c\.now|\.app\b/);
+  assert.doesNotMatch(JSON.stringify(Dial.TOPICS), /app('s)? (picked|pick|chose|version)|teach|learn/i);
+});
+test("always two versions: the app's, and the one furthest from it that really differs", () => {
+  const ids = (c) => Dial.worth(c)?.starts.map((s) => s.id);
+  assert.deepEqual(ids(clip([], [10], [4])), [1, 2]); assert.equal(Dial.worth(clip([], [5], [4])), null); assert.deepEqual(ids(clip([["revive", -4.5]], [5], [4])), [1, 2], "a revive between them");
+  assert.deepEqual(ids({ ...clip([], [3], [8], [19]), now: 2 }), [2, 3]); assert.deepEqual(ids(clip([], [4], [20], [14])), [1, 2]); assert.equal(Dial.worth(clip([["elim", 0]], [5], [4])), null, "after the start of both");
+});
+test("a pick is saved with what happens between the starts, which one was the app's, and what was watched", () => {
+  const c = clip([["revive", -9.1], ["hurt", -4.2, 155], ["elim", 0]], [12.4, 249], [6.7, 249]), f = Dial.facts(c, [30.2, 4]);
+  assert.deepEqual(f, { shown: [1, 2], app: 1, starts: [{ id: 1, s_before_first_elim: 12.4, health: 249 }, { id: 2, s_before_first_elim: 6.7, health: 249 }], between: [{ what: "revive", s_before_first_elim: 9.1 }], watched_s: { 1: 30, 2: 4 }, met: true });
+  assert.equal(Dial.facts(c, [3, 9]).met, false, "the earlier one wasn't watched to where they become the same"); assert.equal(Dial.facts(c, [12, 0]).met, false, "nor the other one at all");
+});
+test("not liking a clip is a vote on the clip: saved and counted apart from the starts", () => {
+  const c = clip([["revive", -9.1]], [12.4, 249], [6.7, 249]), save = (p) => Dial.saved(c, p, "", ["elims"], [30.2, 4], "start"), no = save("clip");
+  assert.deepEqual(no, { about: "clip", pick: "dislike", say: "", sorts: ["elims"], watched_s: { 1: 30, 2: 4 } }, "nothing about a start"); assert.equal(save(2).about, "start"); assert.equal(save(2).app, 1);
+  assert.deepEqual(Dial.counts({ a: save(1), b: save(2), c: save("both"), d: no, e: no, f: { say: "only words" } }), { answers: { the_apps: 1, the_other: 1, both: 1 }, clips_not_liked: 2 });
+  for (const t of Object.values(Dial.TOPICS)) assert.doesNotMatch(t.why.clip.join(), /start|end|earlier|later|sooner/i);
+});
+test("one thing at a time: every topic has all its words, and its own first page", () => {
+  for (const [name, t] of Object.entries(Dial.TOPICS)) { assert.deepEqual(Object.keys(t).sort(), Object.keys(Dial.TOPICS.start).sort()); assert.equal(t.first("four").length, 2); assert.match(t.first("four")[1], /^Watch two versions .* Four clips/); assert.match(t.card("four"), /four of yours/); const words = JSON.stringify([t.ask, t.sub, t.first("five"), t.card("five"), t.file, t.why]); assert.doesNotMatch(words, name === "start" ? /\bends?\b|ending/ : /starts? better|where clips should start/); }
+});
+test("a few clips, of as many games as there are, and none at all when there are too few", () => {
+  const of = (id, ...at) => at.map((at_ms) => ({ ...clip([], [10], [4]), id, at_ms })), ids = (l) => Dial.choose(l).map((c) => c.id + c.at_ms), same = { ...clip([], [4.5], [4]), id: "x", at_ms: 1 };
+  assert.deepEqual(ids([...of("a", 1, 2, 3), ...of("b", 1), ...of("c", 1, 2)]), ["a1", "b1", "c1", "a2", "c2"]); assert.deepEqual(ids([...of("a", 1, 2, 3), same]), [], "two of one game, and one with a single start");
+  assert.equal(Dial.choose(Array.from({ length: 9 }, (_, i) => of("g" + i, 1)).flat()).length, 5);
+  // Early or late, the app's: neither of the two is always on the same side.
+  for (let mix = 0; mix < 32; mix++) for (const n of [3, 4, 5]) for (const at of [1000, 8000, 23000]) {
+    const l = Dial.choose(Array.from({ length: n }, (_, i) => ({ ...((mix >> i) & 1 ? clip([], [10], [4]) : clip([], [4], [10])), id: "g" + i, at_ms: at }))), left = (f) => l.filter((c) => f(c.starts[0], c.starts[1], c)).length;
+    assert.equal(l.length, n); for (const k of [left((a, _, c) => a.id === c.now), left((a, b) => a.same > b.same)]) assert.ok(k > 0 && k < n, mix + " of " + n);
+  }
+});
+test("what goes with the feedback: plain lines, without a name or a folder", () => {
+  const c = clip([["mate_down", -9.1], ["hurt", -4.2, 155], ["elim", 0]], [12.4, 249], [6.7]), at = new Date(2026, 11, 26, 21, 5, 9).getTime(), key = (n) => `2026-12-26_20-59-00@C-Users-someone:${at + n * 1000}`, save = (p, say = "", saw = [30.2, 15]) => Dial.saved(c, p, say, ["elims"], saw, "start");
+  const l = Dial.lines({ [key(0)]: save(2, " I was fighting there "), [key(60)]: save("both"), [key(120)]: save("clip", "not my play"), [key(180)]: { say: "only words" }, [key(240)]: save(1, "", [3, 9]) }).split("\n");
+  assert.deepEqual(l, [
+    "The app's start: 1. The other one: 1. Both are fine: 1. Clips they don't like: 1.",
+    "1. First elim 2026-12-26 21:05:09: the other start. App's: 12.4 s before the first elim (249 health), on the left. Other: 6.7 s before the first elim. Between them: mate down 9.1 s. Watched 30 s and 15 s. They say: I was fighting there",
+    "2. First elim 2026-12-26 21:06:09: both are fine. App's: 12.4 s before the first elim (249 health), on the left. Other: 6.7 s before the first elim. Between them: mate down 9.1 s. Watched 30 s and 15 s.",
+    "3. First elim 2026-12-26 21:07:09: they don't like this clip. They say: not my play",
+    "4. First elim 2026-12-26 21:09:09: the app's start. App's: 12.4 s before the first elim (249 health), on the left. Other: 6.7 s before the first elim. Between them: mate down 9.1 s. Watched 3 s and 9 s, not both up to where they are the same.",
+  ]);
+  assert.doesNotMatch(l.join(), /Users|someone/); assert.equal(Dial.lines({}), ""); assert.equal(Dial.lines({ a: { say: "x" } }), "");
+});
+const why = Dial.TOPICS.start.why;
+test("a tap writes a reason in the line, another takes it out, and own words stay", () => {
+  const own = "loved that one", r = why.long[0], a = Dial.tapped(own, r); assert.equal(a, own + ". " + r);
+  assert.equal(Dial.tapped(a, r), own); assert.equal(Dial.tapped("", r), r); assert.equal(Dial.tapped(r, r), "");
+  assert.equal(Dial.kept(a, "short"), own, "another pick has other reasons"); assert.equal(Dial.kept(a, "long"), a);
+});
+test("the reasons fit the start that was picked, three at most", () => {
+  const c = { starts: [{ id: 1, same: 5 }, { id: 2, same: 19 }] }; assert.deepEqual([1, 2, "clip", "both"].map((p) => Dial.kind(c, p)), ["short", "long", "clip", "both"]);
+  for (const l of Object.values(Dial.TOPICS).flatMap((t) => Object.values(t.why))) { assert.ok(l.length <= 3); assert.ok(l.every((x) => x.length <= 34 && !x.includes(". "))); }
+});
+test("the next clip comes by itself, but never over a video that plays, or while they write", () => {
+  const f = /function soon\([\s\S]*?\n  \}/.exec(src)[0]; assert.match(f, /cur\.vids\[cur\.on\]\?\.v\.paused === false/); assert.match(f, /dl-say/); assert.match(f, /pick == null/); assert.match(f, /d\.over/); assert.match(src, /function shut\(\) \{ stay\(\);/, "leaving stops the clock");
+});
+test("Not now is asked once more after five games, then never", () => {
+  assert.ok(Dial.waits({}, 9)); assert.ok(!Dial.waits({ ask: "later", since: 9 }, 13)); assert.ok(Dial.waits({ ask: "later", since: 9 }, 14));
+  assert.ok(!Dial.waits({ ask: "later", since: null }, 99)); assert.ok(!Dial.waits({ ask: "never" }, 99)); assert.ok(!Dial.waits({ over: true }, 9));
+});
+test("it's temporary: a line of its own in each place, and without those nothing of it is left", () => {
+  const files = { "app.js": 1, "showcase.js": 1, "settings.js": 1, "index.html": 2, "../app/src/main.rs": 3, "../devtest/tools/clicks/cases.mjs": 1, "../devtest/tools/clicks/backend.js": 1, "../devtest/tools/clicks/known.mjs": 1 };
+  for (const [f, n] of Object.entries(files).filter(([f]) => !f.startsWith("../devtest/tools/"))) {
+    const l = read(f).split("\n"), mine = l.filter((x) => x.includes("TEMPORARY-DIAL")); assert.equal(mine.length, n, f);
+    assert.doesNotMatch(l.filter((x) => !mine.includes(x)).join("\n"), /\bDial\b|\bdial[_.":]|"dial[_.]/, f);
+  }
+  assert.match(src, /const USED = (true|false);/);
+});
