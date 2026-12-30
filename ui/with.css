@@ -1,0 +1,103 @@
+/* The Games page with each game's best three (BestMoments.way in moments.js). */
+.nl .games.with { gap: 18px 14px; }
+.gw { min-width: 0; } .gw-l { display: contents; }
+.gw .hs-clip em { display: none; } .gw .hs-tile .sv { top: 8px; right: 8px; }
+
+/* Beside it: all as high as a clip, four in a row, and in a large window eight. */
+.nl .games.beside { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (min-width: 2200px) { .nl .games.beside { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+.beside .gw { grid-column: span calc(1 + var(--n)); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.nl .beside .gl { display: flex; flex-direction: column; align-items: stretch; gap: 0; aspect-ratio: 16 / 9; } .beside .gl > * { flex: none; } .beside .gl-pic { flex: 1 1 0; min-height: 0; aspect-ratio: auto; }
+@media (max-width: 1250px) { .nl .beside .gl { aspect-ratio: auto; min-height: 176px; } }
+.beside .hs-tile, .beside .hs-clip { height: 100%; } .beside .hs-clip > .shot { height: 100%; }
+
+/* Under it: the game on top, small pictures with their names below. */
+.nl .games.under { grid-template-columns: repeat(auto-fill, minmax(max(400px, 18vw), 1fr)); align-items: start; }
+.under .gw { border-radius: 9px; background: var(--panel); } .under .gl-pic { aspect-ratio: 16 / 4.4; }
+.under .gw-l { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 6px 10px 12px; }
+.under .hs-clip { overflow: visible; background: none; border-radius: 7px; } .under .hs-clip > .shot { border-radius: 7px; overflow: hidden; } .under .hs-clip > .shot::after { display: none; }
+.nl .under .gl { border-radius: 9px 9px 0 0; } .nl .under .gw > .gl:only-child { border-radius: 9px; }
+.under .hs-tile .cd-v { inset: 0 0 auto; aspect-ratio: 16 / 9; border-radius: 7px; }
+/* A game plays over its picture, name and numbers: nearly as wide as a video is. */
+/* On Home it is as wide as the card and as high as a video, over the name: in the picture alone it was a strip. */
+.hm-card .pic > .cd-v { inset: 0 0 auto; width: 100%; aspect-ratio: 16 / 9; max-height: calc(100% + 40px); } .hm-last .hm-card .pic > .cd-v { max-height: calc(100% + 48px); } .hm-card:has(.pic.pv) .pic { z-index: 1; overflow: visible; } .hm-card:has(.pic.pv) .gm-res { z-index: 2; }
+/* The row lets the first one out at the left. */
+.hm-games .row { padding-inline: 16px; margin-inline: -16px; scroll-padding-inline: 16px; }
+@media (max-width: 1279px), (max-height: 739px) { .hm-card .pic > .cd-v { max-height: calc(100% + 30px); } .hm-last .hm-card .pic > .cd-v { max-height: calc(100% + 36px); } }
+.gl > .cd-v { inset: 0 0 34px; z-index: 1; pointer-events: none; } .nl .gl:is(.up, .plays) > :is(em, .gm-res) { z-index: 2; }
+.under .hs-clip > span, .under .hs-tile.plays .hs-clip > span { position: static; display: block; padding: 7px 2px 0; border: 0; opacity: 1; } .under .hs-clip > span small { display: none; }
+.under .hs-clip b { display: block; min-height: 38px; font-size: 19px; text-wrap: balance; } .under .hs-clip .star { width: 16px; height: 16px; margin-right: 5px; vertical-align: -1px; }
+
+@media (min-width: 2200px) { .under .hs-clip b { min-height: 0; } }
+/* How full it is, beside the name of the first night. */
+.gl-side { float: right; max-width: calc(100% - 300px); padding-left: 24px; } .gl-side #dash-storage { justify-content: flex-end; } .gl-side .gl-room span { display: none; } .nl .gl-side #dash-storage .gl-room { flex-basis: auto; } #gl .hs-beta { justify-content: flex-end; margin: 4px 0 0; }
+.gl-side + #dash-games section:first-child .games { clear: both; }
+@media (max-width: 1300px) { .gl-side .meter { display: none; } } @media (max-width: 1150px) { #dash-storage .gl-all { display: none; } }
+/* The mouse on one of its three: it plays large, in the picture of its game. */
+.gl.pv:has(> .in) .gl-foot > :is(.gl-when, .gl-size) { visibility: hidden; } .nl .gl.pv > :is(em, .gm-res) { z-index: 2; }
+.under .gl > .way { top: auto; bottom: 88px; } .under .gl.plays > .way { bottom: 10px; }
+/* A game's picture always has the shape of a video, for the mini montage it plays: its name and numbers lie on it. */
+.nl .under .gl:is(:hover, :focus-visible, .up, .plays) { transform: none; translate: none; scale: none; }
+.nl .under .gl { aspect-ratio: 16 / 9; } .nl .under .gl-pic { position: absolute; inset: 0; aspect-ratio: auto; } .under .gl .gm-map { position: absolute; left: 0; right: 0; bottom: 36px; } .under .gl-n { position: absolute; left: 0; right: 0; bottom: 0; min-height: 36px; padding: 6px 14px 0; background: var(--panel); }
+.under .gl-foot { position: absolute; left: 0; right: 0; bottom: 0; justify-content: flex-end; height: 36px; padding: 0 14px; pointer-events: none; } .under .gl-foot button { pointer-events: auto; } .under .gl:has([data-readnow]) .gl-size { display: none; } .under .gl:has([data-readnow]):has(.keep) .gl-n { padding-right: 130px; }
+.under .gl-when { position: absolute; right: 14px; bottom: 36px; line-height: 42px; color: #fff; text-shadow: 0 1px 3px #0008; } .under .gl-when .up { color: #fff; } .under .gl > .cd-v { inset: 0; } .under .gl.plays .gl-foot { z-index: 2; } .under .gl.plays .keep { border-color: transparent; background: #100d13d9; }
+.under .gw-l { padding: 10px 10px 8px; }
+/* The montage, smaller by --f, all of it alike, between two pairs of bars in the slant of the logo (the owner's own, 30 December). In a normal window its right bars stand at the window's edge: the words left, the video right, both whole. The wider the window, the more it opens on the right too, till the video stands in the middle, and only there a dark, soft copy of it fills that side.
+   --film: how wide the video is, a normal one and an ultrawide one (banner.js). --page: the page without its scrollbar. --right: what's beside it on the right. --far: how far the bars go when the doors open (app.js). */
+:is(#gl, #hl) .bn.cut { --k: calc(var(--f, .8) * min(100vw / 1490, 58vh / 470, 1.5px)); --at-x: 300; --lean: calc(123 * var(--k)); --film: calc(985 * var(--k)); --page: calc(100vw - 10px); --mid: calc((var(--page) - var(--film)) / 2); --right: clamp(50 * var(--k), 50 * var(--k) + 2.5 * (100vw - 188vh), max(var(--mid), 50 * var(--k))); --far: calc((var(--film) - var(--lean)) / 2); --rest: calc(var(--page) - var(--right) - var(--film) - var(--at-x) * var(--k)); width: calc(var(--at-x) * var(--k) + var(--film)); margin: -16px 0 14px calc(var(--rest) - 28px); }
+:is(#gl, #hl) .bn.cut.wide-film { --film: calc(1180 * var(--k)); }
+:is(#gl, #hl) .bn.cut .bn-pic { left: calc(var(--at-x) * var(--k)); clip-path: polygon(var(--lean) 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%); } :is(#gl, #hl) .bn.cut .bn-l.team.run { --start: calc(var(--at-x) * var(--k)); --wide: max(var(--film), 480 * var(--k) / var(--tall, .5625)); } :is(#gl, #hl) .bn.cut :is(.bn-l, .bn-f) { left: calc(var(--at-x) * -1 * var(--k)); } :is(#gl, #hl) .bn.cut :is(.bn-l, .bn-f) { --side: #000 0, #000 100%; }
+/* The team's intro and the winners can't be as wide as a wide window (pages.css), so a soft copy of the same picture stands behind them, and the real one starts right at the bars and slowly goes over into it on the right (the owner's own, 30 December). Only as far as there's room to fill (--soft): a window it fills has it whole. Small and scaled up: a blur of the whole banner is work for every frame. */
+.bn-wide { display: none; } :is(#gl, #hl) .bn.cut .bn-l:is(.team:not(.run), .won.run) > .bn-wide { display: block; left: -5%; top: -12%; width: 22%; height: 25%; transform: scale(5); transform-origin: 0 0; filter: blur(calc(5 * var(--k))) brightness(.6) saturate(1.1); }
+:is(#gl, #hl) .bn.cut .bn-l:is(.team:not(.run), .won.run) { --start: min(100cqw + 10 * var(--k) - var(--fit), var(--at-x) * var(--k)); --soft: clamp(0px, 2 * (100cqw - var(--start) - var(--fit)), .38 * var(--fit)); }
+:is(#gl, #hl) .bn.cut .bn-l:is(.team:not(.run), .won.run) > video { -webkit-mask: linear-gradient(90deg, #000 calc(100% - var(--soft)), #000d calc(100% - 0.76 * var(--soft)), #0009 calc(100% - 0.53 * var(--soft)), #0005 calc(100% - 0.32 * var(--soft)), #0002 calc(100% - 0.13 * var(--soft)), transparent); mask: linear-gradient(90deg, #000 calc(100% - var(--soft)), #000d calc(100% - 0.76 * var(--soft)), #0009 calc(100% - 0.53 * var(--soft)), #0005 calc(100% - 0.32 * var(--soft)), #0002 calc(100% - 0.13 * var(--soft)), transparent); }
+/* As high as the picture, in the slant of its edge (--lean over that height) and fading with it, the same distance from it on both sides. The team's intro and the winners fade out lower than a clip (--foot in pages.css). */
+.bn.cut { --bar: #000 76%, #0009 86%, transparent 96%; } .bn.cut:has(.bn-l:is(.team, .won.run)) { --bar: #000 calc(436 * var(--k)), #0006 calc(455 * var(--k)), transparent calc(470 * var(--k)); }
+.bn-bar { position: absolute; z-index: 1; left: calc((var(--at-x) + 43) * var(--k)); top: 0; width: calc(13 * var(--k)); height: calc(470 * var(--k)); background: #fff; transform: skewX(calc(-1 * atan(123 / 470))); -webkit-mask: linear-gradient(var(--bar)); mask: linear-gradient(var(--bar)); } .bn-bar.two { left: calc((var(--at-x) + 22) * var(--k)); width: calc(8 * var(--k)); background: var(--gold); }
+.bn-bar.three { left: calc(100% - 56 * var(--k)); } .bn-bar.four { left: calc(100% - 30 * var(--k)); width: calc(8 * var(--k)); background: var(--gold); }
+.bn-side { position: absolute; top: 0; left: calc(100% - var(--lean) - var(--far)); width: calc(var(--right) + var(--lean) + var(--far)); height: calc(470 * var(--k)); overflow: hidden; clip-path: polygon(calc(var(--far) + var(--lean)) 0, 100% 0, 100% 100%, var(--far) 100%); -webkit-mask: linear-gradient(var(--bar)); mask: linear-gradient(var(--bar)); }
+.bn-side canvas { display: none; position: absolute; left: -6%; top: -12%; width: 22.4%; height: 24.8%; opacity: 0; transform: scale(5); transform-origin: 0 0; filter: blur(calc(7 * var(--k))) brightness(.34) saturate(.9); transition: opacity .4s, display .4s allow-discrete; }
+@media (min-aspect-ratio: 39/20) { .bn-side canvas { display: block; opacity: 1; } @starting-style { .bn-side canvas { opacity: 0; } } }
+.bn-ghost { position: absolute; z-index: 0; left: calc(var(--in, 150) * var(--k) - var(--rest) * .62); top: calc(-40 * var(--k)); height: calc(500 * var(--k)); opacity: .07; pointer-events: none; -webkit-mask: linear-gradient(#000 60%, transparent 92%); mask: linear-gradient(#000 60%, transparent 92%); }
+:is(#gl, #hl) .bn.cut .bn-say { left: calc(28px - var(--rest)); width: calc(var(--rest) + (var(--at-x) + 20) * var(--k) - 40px); bottom: calc(30 * var(--k)); } :is(#gl, #hl) .bn.cut .bn-say > b { font-size: clamp(36px, calc(54 * var(--k) / var(--f, .8)), 76px); } .bn-mark { width: 40px; height: 42px; margin-bottom: 8px; }
+/* The montage comes in as one piece of the page (app.js), bars and all: with a way of their own the bars felt tacked on (the owner, 29 December). */
+.low .bn-mark { display: none; }
+/* On Saved all of it the other way round, its doors too: turned as one, and what is read or seen in it turned back. */
+#hl .bn.turn { scale: -1 1; margin: -20px 0 14px calc(var(--right) - 28px); } .bn.turn .bn-l > * { scale: -1 1; }
+#hl .bn.turn .bn-say { scale: -1 1; width: calc(var(--rest) - 28px + (var(--at-x) - 70) * var(--k)); } .bn.turn .bn-ghost { display: none; } #hl .bn.turn .bn-mark { width: 64px; height: 64px; margin: 0 0 0 -16px; }
+@media (max-width: 1069px), (max-height: 581px) { #hl .bn-mark { display: none; } }
+#hl .own .hs-beta { visibility: hidden; }
+
+/* The Highlights page with only what you saved. */
+.nl #hs-kind { gap: 26px; } .nl #hs-kind button { height: 42px; font-size: 32px; } #hs-kind small { margin-left: 2px; font: 600 17px/1 var(--font-body); color: var(--soft); }
+.nl .hs-week { margin: 26px 0 12px; font: italic 800 26px/1 var(--font-display); text-transform: uppercase; } .hs-week:first-child { margin-top: 0; } .hs-week small { margin-left: 8px; font: 500 16.5px/1 var(--font-body); color: var(--soft); }
+.nl .hs-bar h1 { margin: 0; font: italic 800 34px/1 var(--font-display); text-transform: uppercase; }
+
+.h-other .hs-shelf { grid-template-columns: repeat(auto-fill, minmax(max(230px, 12vw), 1fr)); }
+:fullscreen .h-other { display: none; }
+
+/* What's new, large: where the highlights went, then the rest (whats-new.js). */
+/* What's new, a step at a time: the picture as high as there is room, so every step is the same size. */
+dialog.wn:has(.ns) { width: min(960px, calc(100vw - 48px)); max-width: none; max-height: calc(100vh - 16px); padding: 0; border-radius: 14px; overflow: hidden; }
+.ns { display: flex; flex-direction: column; height: min(808px, calc(100vh - 32px)); } .ns header { flex: none; display: flex; align-items: center; justify-content: space-between; height: 50px; padding: 0 12px 0 34px; font-size: 18px; font-weight: 700; color: var(--soft); }
+.ns-art { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 12px 34px; background: #141217; }
+.ns-t { flex: none; min-height: 150px; padding: 20px 34px 0; } .nl .ns h2 { margin: 0 0 8px; font: italic 800 42px/1 var(--font-display); text-transform: uppercase; } dialog.wn .ns p { margin: 0; font-size: 20px; line-height: 1.35; color: #e5e1ea; text-wrap: pretty; } dialog.wn .ns .ns-also { margin-top: 5px; font-size: 16.5px; color: var(--soft); } .ns-also b { color: #fff; }
+.ns-b { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 34px 24px; } .nl .ns-b .btn { height: 46px; padding: 0 26px; font-size: 19px; } .ns-n { flex: 1; display: flex; gap: 9px; } .ns-n i { width: 34px; height: 5px; background: #57505f; } .ns-n .on { background: var(--white); }
+.s1 .mv-w { min-height: min(350px, 38vh); } .ns .shot { display: block; position: relative; overflow: hidden; } .ns-film { flex: 1; min-height: 0; } .ns-film .shot { height: 100%; border-radius: 9px; }
+.ns-row { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; padding: 7px; border: 3px solid #fff; border-radius: 12px; } .ns-row > div { position: relative; height: 92px; border-radius: 7px; overflow: hidden; } .ns-row .shot { height: 100%; } .ns-row span, .ns-card b { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 11px 8px; background: linear-gradient(0deg, rgb(12 10 14 / .92), transparent); font: italic 800 19px/1.02 var(--font-display); text-transform: uppercase; color: #fff; overflow-wrap: anywhere; } .ns-row .on { outline: 3px solid var(--white); outline-offset: -3px; } .ns-row .on span { padding-top: 7px; background: var(--white); color: #1a1406; }
+.ns-mt { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; } .ns-mt > div { min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; } .ns-mt .ns-row { gap: 6px; padding: 5px; } .ns-mt .ns-row > div { height: 74px; } .ns-mt .ns-row span { font-size: 16px; padding-inline: 8px; } .ns-mt .ns-feed { gap: 3px; mask-image: linear-gradient(#000 82%, transparent); } .nl .ns-saved h3, .nl .ns-feed h3 { margin: 0; font: italic 800 23px/1.1 var(--font-display); text-transform: uppercase; } .ns-feed b { margin-top: 9px; font: italic 800 17px/1.1 var(--font-display); } .ns-feed span { font-size: 15.5px; line-height: 1.3; color: var(--soft); }
+.ns-saved { height: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1fr); gap: 9px 12px; } .ns-saved h3 { grid-column: 1 / -1; } .ns-card { position: relative; border-radius: 8px; overflow: hidden; } .ns-card .shot { height: 100%; } .ns-card svg { position: absolute; top: 10px; right: 10px; width: 24px; color: #fff; }
+.mv-g { flex: none; display: grid; grid-template: "was was . now" auto "a b arrow c" auto / minmax(0, 1fr) minmax(0, 1fr) 54px minmax(0, 1fr); column-gap: 16px; } .mv-g > svg { grid-area: arrow; align-self: center; justify-self: center; width: 38px; color: #fff; }
+.nl .mv-g h3 { margin: 0 0 9px; font-size: 20px; font-weight: 700; color: var(--soft); } .mv-g .was { grid-area: was; } .nl .mv-g .now { grid-area: now; color: #fff; }
+.mv-g > :nth-child(3) { grid-area: a; } .mv-g > :nth-child(4) { grid-area: b; } .mv-g > :nth-child(6) { grid-area: c; }
+.mv-w { display: flex; flex-direction: column; border: 1px solid var(--edge); border-radius: 9px; overflow: hidden; background: var(--bg); } .mv-w > div { flex: 1; display: grid; align-content: center; padding: 12px; } .mv-g > .mv-w:last-child { border-color: #fff; box-shadow: 0 0 0 1px #fff; }
+.mv-w nav { display: flex; justify-content: center; gap: 1px; background: #121014; } .mv-w nav i { padding: 7px 10px 7px 8px; font: italic 800 16px/1 var(--font-display); text-transform: uppercase; color: var(--soft); } .mv-w nav .on { background: var(--white); color: #1a1406; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); padding-inline: 13px; }
+.mv-c { border-radius: 8px; overflow: hidden; background: var(--panel); } .mv-c > .shot { display: block; position: relative; aspect-ratio: 16 / 7; } .mv-c > b { display: block; padding: 5px 12px 6px; background: var(--mc, #57505f); font: italic 800 23px/1 var(--font-display); text-transform: uppercase; }
+.mv-l { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; } .mv-c .mv-l { padding: 9px; } .mv-l .shot { display: block; position: relative; aspect-ratio: 16 / 9; border-radius: 5px; overflow: hidden; } .mv-l span { display: block; margin-top: 5px; font: italic 800 16px/1.05 var(--font-display); text-transform: uppercase; text-wrap: balance; }
+/* The old tab: too much at once, and it goes on below. */
+.mv-w > div:has(.mv-all) { align-content: start; padding: 8px; height: 0; min-height: 100%; overflow: hidden; mask-image: linear-gradient(#000 78%, transparent); } .mv-all { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 5px; }
+.mv-all .shot { display: block; position: relative; aspect-ratio: 16 / 9; border-radius: 3px; overflow: hidden; } .mv-all span { display: block; margin-top: 2px; font: italic 800 12.5px/1 var(--font-display); text-transform: uppercase; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 860px) { .mv-g { grid-template: "was was" auto "a b" auto "arrow arrow" 46px "now now" auto "c c" auto / minmax(0, 1fr) minmax(0, 1fr); } .mv-g > svg { rotate: 90deg; width: 28px; } }
+/* A name of their own in one long word goes on in the next line. */
+.hs-clip b, .h-recent span, .mv-l span, .hm-pick span, .hm-hero h1 { overflow-wrap: anywhere; }
+@media (max-height: 760px) { .ns-t { min-height: 118px; padding-top: 12px; } .nl .ns h2 { margin-bottom: 4px; font-size: 32px; } dialog.wn .ns p { font-size: 17.5px; line-height: 1.3; } dialog.wn .ns .ns-also { font-size: 15px; margin-top: 3px; } .ns-b { padding: 6px 34px 14px; } .nl .ns-b .btn { height: 40px; font-size: 17px; } .ns header { height: 40px; font-size: 16px; } .ns-row > div, .ns-mt .ns-row > div { height: 60px; } .ns-row span { font-size: 15px; padding-top: 14px; } .nl .mv-g h3 { margin-bottom: 6px; font-size: 17px; } .mv-w > div { padding: 8px; } .mv-c > .shot { aspect-ratio: 16 / 5; } .nl .ns .ns-saved h3 { font-size: 18px; } }

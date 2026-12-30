@@ -1,0 +1,20 @@
+/* Home, a level of polish. The owner, 30 December, about the first version: the card, the clear video and the shade on
+   the games stay; the words on the video keep their size ("more visually clean"), and of 1, 2 and 3 the one that
+   plays is the bright one, as before. Everything stands where it stood. */
+
+/* The highlight: shade only in the corner where its words are, the rest of the picture is clear. */
+.hm-hero .fr::after { inset: 0; background: radial-gradient(max(560px, 44cqw) 130px at 0 0, rgba(14,12,16,.82) 0, rgba(14,12,16,.55) 50%, transparent), radial-gradient(max(520px, 42cqw) max(230px, 38cqh) at 0 100%, rgba(14,12,16,.94) 0, rgba(14,12,16,.72) 45%, transparent); }
+
+/* Your card: a soft field under each line, as on Progress, the line close to its number, and gold for the rank score. */
+.cd-s svg { color: #b9b4c3; height: 100%; max-height: clamp(40px, 11vh, 150px); } .cd-s path:not(.fade) { stroke: currentColor; } .cd-s.rs svg { color: var(--gold); }
+.hm-you .face { background: radial-gradient(130% 46% at 50% 0, color-mix(in srgb, var(--m2) 30%, transparent), transparent), var(--face); }
+.hm-rank { box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 -1px 0 rgba(0,0,0,.4); } .hm-rank img { filter: drop-shadow(0 5px 9px rgba(0,0,0,.5)); }
+
+/* The games: an edge of light on each card, and a soft shade at the foot of its picture. */
+.hm-card { box-shadow: inset 0 0 0 1px rgba(255,255,255,.05), 0 6px 16px rgba(0,0,0,.28); }
+.hm-card .pic::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(0deg, rgba(14,12,16,.42), transparent); pointer-events: none; }
+
+/* The start (start.js): over everything until Home is open. */
+#start { position: fixed; inset: 0; z-index: 9999; overflow: hidden; }
+#start > i { position: absolute; inset: 0; background: var(--bg); }
+#start > svg { position: absolute; inset: 0; width: 100%; height: 100%; }

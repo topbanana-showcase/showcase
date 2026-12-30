@@ -1,0 +1,133 @@
+/* The Progress page (progress.js) and its graphs (plot.js). Green is better
+   than before, red is worse, for deaths too, where fewer is better. Gold is your rank, or a
+   game you won. The arrow and the word say the same as the colour. White is the last night. */
+.better { color: var(--gold); }
+.worse { color: #ff7387; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* The green of "back up" on the timeline and the red accent: they differ in lightness too, so
+   they stay apart for who sees red and green alike. */
+.pg { --up: #5ed39a; --down: #f0445a; }
+.nl .pg { max-width: max(1480px, 70vw); padding: 18px 28px 36px; font-size: 17px; }
+.pg p { margin: 0; text-wrap: pretty; }
+
+.pg-top { display: flex; align-items: center; gap: 8px 22px; min-height: 40px; margin-bottom: 14px; }
+.nl .pg-top h1 { margin: 0; font: italic 800 38px/1 var(--font-display); white-space: nowrap; }
+.pg-top h1 small { margin-left: 12px; font: 500 18px/1 var(--font-body); text-transform: none; letter-spacing: 0; color: var(--soft); }
+.pg-top > span { margin-left: auto; text-align: right; font-size: 16px; color: var(--soft); }
+.pg .chips { flex: none; }
+
+/* ---------- a line over time ---------- */
+.pt { position: relative; height: var(--h, 96px); outline: none; }
+.pt > * { position: absolute; }
+.pt svg { inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pt path:not(.fade), .cd-s path:not(.fade) { fill: none; stroke: #a9a4b3; stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.pt .gap, .cd-s .gap { stroke-dasharray: .1 7; opacity: .75; }
+.pt.good { color: var(--up); } .pt.bad { color: var(--down); } .pt.gold { color: var(--gold); } .pt.same { color: #a9a4b3; } .pt[class] path:not(.fade) { stroke: currentColor; }
+.pt hr { left: 0; right: 0; height: 1px; margin: 0; border: 0; background: var(--line); }
+.pt hr.mean { height: 0; background: none; border-top: 2px dashed #6b6474; }
+.pt u { top: -6px; bottom: 0; width: 1px; background: #6b6474; }
+.pt i { width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: #a9a4b3; box-shadow: 0 0 0 2px var(--panel); font-style: normal; }
+.pt i.hot { background: #fff; } .pt i.hot:last-of-type { width: 13px; height: 13px; margin: -6.5px; }
+.pt:not(.same) i:is(:not(.hot), :last-of-type) { background: currentColor; } .pt i.none { visibility: hidden; }
+/* Not counted: hollow. Only some of it counts: half full. */
+.pt i.out, .pt i.part { width: 14px; height: 14px; margin: -7px; box-sizing: border-box; border: 2px solid #fff; } .pt i.out, .pg-dot.out { background: var(--panel) !important; } .pt i.part, .pg-dot.part { background: linear-gradient(90deg, #fff 50%, var(--panel) 50%) !important; } .pg-dot:is(.out, .part) { box-sizing: border-box; width: 14px; height: 14px; border: 2px solid #fff; vertical-align: -1px; }
+.pt-tip em { display: block; font-style: normal; margin-top: 5px; padding-top: 5px; border-top: 1px solid rgba(20,17,24,.22); font-weight: 700; } .pt-tip small { display: block; font-size: 15px; }
+.pt.many i:not(.hot, .won, .out, .part) { width: 5px; height: 5px; margin: -2.5px; }
+.pg .pt i.on { background: #fff; box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px #fff; }
+.pt i b { position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50%; font: 700 17px/1 var(--font-body); color: var(--soft); white-space: nowrap; padding: 0 3px; text-shadow: 0 0 3px var(--panel), 0 0 3px var(--panel), 0 0 6px var(--panel); }
+.pt i.hot b { color: #fff; } .pt i b.r { left: auto; right: -4px; translate: none; } .pt i b.l { left: -2px; translate: none; } .pt i b.low { bottom: auto; top: calc(100% + 7px); }
+.pt-x { top: calc(100% + 9px); translate: -50%; font-size: 15.5px; line-height: 1; color: var(--soft); white-space: nowrap; }
+.pt-x[hidden] { display: none; } .pt-x.l { translate: -4px; } .pt-x.r { translate: calc(-100% + 6px); } .pg-stat:not(.pg-climb) .pt-x.l { translate: 0; } .pg-stat:not(.pg-climb) .pt-x.r { translate: -100%; }
+.pt-y { right: calc(100% + 14px); translate: 0 -50%; font-size: 15.5px; line-height: 1; color: var(--soft); white-space: nowrap; }
+.pt-m { left: calc(100% + 14px); translate: 0 -50%; font-size: 15.5px; line-height: 1.1; color: var(--soft); } .pt-m b { display: block; font-size: 18px; color: var(--text); }
+.pt-tip { z-index: 5; padding: 7px 12px 8px; border-radius: 6px; background: var(--white); color: var(--ink); font-size: 16px; line-height: 1.3; white-space: nowrap; pointer-events: none; } .pt-tip b { font-size: 19px; }
+.pt.big { margin: 40px 66px 34px 72px; --h: clamp(200px, calc(100vh - 412px - var(--queued, 0px) - var(--two-rows, 0px)), 860px); }
+.pt.big:focus-visible { outline: 2px solid #fff; outline-offset: 12px; }
+
+/* ---------- all of it on one screen: your rank, then three stats. Every box the same: how it is
+   on the left, whether it got better on the right, the graph below ---------- */
+.nl .pg:has(> .pg-else) { padding-bottom: 20px; }
+.pg-top:not(:has(.pg-tabs)) > :is(.chips, .pg-modes) { margin-left: auto; }
+/* The modes, and apart from them the bot matches. With many modes in a small window they go below the night. */
+.pg-modes { display: flex; flex: none; gap: 10px; } .pg-top:has(.pg-modes) { flex-wrap: wrap; } .pg-top:has(.pg-modes) > .pg-out { flex: 1 1 200px; max-width: max-content; }
+.pg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.pg :is(.pg-stat, .pg-more, .pg-one) { border-radius: 10px; background: var(--panel); }
+.pg-stat { display: flex; flex-direction: column; min-width: 0; padding: 14px 20px 36px; transition: background-color var(--dur-fast); --h: clamp(60px, calc((100vh - 616px - var(--queued, 0px)) * .38), 320px); }
+.pg-grid.alone .pg-stat { --h: clamp(110px, calc(100vh - 620px - var(--queued, 0px)), 240px); }
+:is(.pg-stat, .pg-else a):hover { background: var(--panel-2); }
+.pg-stat:hover .pt i { box-shadow: 0 0 0 2px var(--panel-2); }
+.pg h3 { margin: 0; font: italic 800 25px/1 var(--font-display); text-transform: uppercase; } .pg-stat h3 small { margin-left: 8px; font: 500 16px/1 var(--font-body); text-transform: none; color: var(--soft); }
+.pg-now { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 5px 0 16px; }
+:is(.pg-now, .pg-head) > strong { font: italic 800 64px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.pg-says { line-height: 1.25; color: var(--soft); } .pg .pg-says b { display: block; font: italic 800 32px/1.05 var(--font-display); text-transform: uppercase; white-space: nowrap; color: #fff; } .pg .pg-says b.better { color: var(--up); } .pg .pg-says b.worse { color: var(--down); } .pg-says b i { font-style: normal; font-size: .72em; vertical-align: .08em; }
+:is(.pg-now, .pg-top1) .pg-says { text-align: right; } .pg-head > p:not(.pg-says) b { display: block; font-size: 18px; color: #fff; }
+.pg-no { color: var(--soft); }
+.pg-climb { grid-column: 1 / -1; padding: 18px 24px 36px; --h: clamp(80px, calc((100vh - 616px - var(--queued, 0px)) * .61), 480px); } .pg-climb .pt { margin: 0 24px 0 100px; }
+.pg-top1 { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 26px; } .pg .pg-top1 .pg-says { font-size: 18px; } .pg .pg-top1 .pg-says b { font-size: 54px; line-height: 1; } .pg .pg-top1 .pg-says b.better { color: var(--gold); }
+.pg-rank { display: grid; grid-template-columns: auto auto; justify-content: start; column-gap: 24px; font-size: 22px; color: var(--soft); } .pg-rank img { grid-row: span 2; width: 112px; height: 112px; } .pg-rank strong { align-self: end; font: italic 800 84px/.9 var(--font-display); text-transform: uppercase; color: #fff; } .pg-rank p { align-self: start; margin-top: 6px; } .pg-rank p b { color: #fff; }
+/* What isn't in the numbers: quiet, beside the night they are from. */
+.pg-out { margin: 0; padding: 0; border: 0; background: none; color: var(--soft); font: 500 18px/1.2 var(--font-body); text-align: left; text-decoration: none; cursor: pointer; anchor-name: --pg-out; } .pg-top:has(.pg-out) > :is(h1, .pg-out) { align-self: baseline; } .pg-out u { text-underline-offset: 4px; text-decoration-color: #6b6474; } .pg-out:is(:hover, :focus-visible) { color: #fff; }
+#pg-out { position: fixed; position-anchor: --pg-out; inset: calc(anchor(bottom) + 10px) auto auto anchor(left); min-width: 320px; margin: 0; padding: 6px; border: 1px solid var(--edge); border-radius: 9px; background: var(--panel-2); color: var(--soft); box-shadow: 0 16px 40px rgba(0,0,0,.55); font-size: 17px; } #pg-out:popover-open { animation: fr-pop var(--dur-fast) var(--ease-out); transform-origin: 0 0; }
+#pg-out a { display: block; padding: 9px 12px; border-radius: 6px; color: inherit; text-decoration: none; line-height: 1.3; } #pg-out a:is(:hover, :focus-visible) { background: var(--line-2); } #pg-out b { display: block; color: #fff; }
+.pg-else { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+.pg-else a { position: relative; min-width: 0; padding: 15px 44px 14px 20px; border-radius: 10px; background: var(--panel); color: var(--soft); text-decoration: none; transition: background-color var(--dur-fast); }
+.pg-else p { margin-top: 6px; line-height: 1.2; } .pg-else h3 { color: #fff; } .pg-else svg { position: absolute; right: 20px; top: 50%; translate: 0 -50%; width: 10px; height: 15px; fill: none; stroke: #fff; stroke-width: 2; }
+
+/* ---------- how far you get: the bracket, with your tournaments in it ---------- */
+.bk { --h: clamp(190px, calc(100vh - 554px - 2.3 * var(--two-rows, 0px) - var(--queued, 0px) - var(--foot, 0px)), 640px); position: relative; display: grid; grid-template-columns: repeat(4, 19%); justify-content: space-between; margin-top: 10px; }
+.bk.one { --h: clamp(150px, calc(3.4vh + 140px), 230px); grid-template-columns: repeat(2, 30%); justify-content: start; column-gap: 12%; } .pg-far:has(.pg-foot) { --foot: 38px; } .pg-far .pg-head > strong { text-transform: uppercase; }
+.bk-c > p { min-height: 1.3em; margin-bottom: 10px; line-height: 1.3; color: var(--soft); } .pg .bk-c.most > :is(p, h3) { color: #ff7387; } .pg .bk-c.won h3 { color: var(--gold); }
+.bk-c > div { position: relative; height: var(--h); container-type: size; } .bk-c i { position: absolute; left: 0; right: 0; transform: skewX(-15deg); border-radius: 2px; background: #332e3b; }
+.bk-c i.you { background: var(--grey); } .bk-c.won i.you { background: var(--gold); } .bk-c i.you.none { background: #332e3b; }
+.bk-c div p { position: absolute; left: 0; right: 0; translate: 0 -50%; padding-left: 20px; white-space: nowrap; font-size: clamp(16px, 4.6cqh, 22px); line-height: 1; color: #fff; } .bk.one div p { font-size: 18px; } .bk-c div b { margin-right: 4px; font: italic 800 clamp(32px, 15cqh, 80px)/1 var(--font-display); vertical-align: -.1em; }
+.bk.one div b { font-size: 46px; } .bk-c.won div p { color: var(--ink); } .bk-c div:has(.none) p { color: var(--soft); }
+.bk svg { position: absolute; left: 0; bottom: 0; width: 100%; height: var(--h); overflow: visible; pointer-events: none; } .bk path { fill: none; stroke: #5a5364; stroke-width: 2; vector-effect: non-scaling-stroke; } .bk path.you { stroke: #fff; stroke-width: 4; } .bk path.won { stroke: var(--gold); }
+.pg-far .pg-foot { margin-top: 14px; }
+/* So many of so many: a mark for each. */
+.pg-many { display: flex; align-items: baseline; gap: 8px; } .pg-many strong { font: italic 800 48px/1 var(--font-display); color: #fff; } .pg-many span { margin-left: auto; }
+.pg-pips { display: flex; gap: 4px; margin: 10px 0 12px; } .pg-pips i { flex: 1; height: 26px; transform: skewX(-12deg); border-radius: 2px; background: #3b3643; } .pg-pips i.on { background: #fff; }
+.pg-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pg-more h3 small { margin-left: 10px; font: 500 16px/1 var(--font-body); text-transform: none; color: var(--soft); }
+.pg-more .pg-times { margin-top: 12px; }
+.pg-kit { display: flex; flex-wrap: wrap; gap: 6px; } .pg-kit span { padding: 5px 11px 6px; border-radius: 6px; background: var(--line-2); color: #fff; } .pg-kit span:first-child { background: var(--white); color: var(--ink); font-weight: 700; } .pg .pg-more .pg-kit { margin: 12px 0 10px; } .pg h3.also { margin: 20px 0 6px; font-size: 20px; color: var(--soft); }
+
+/* ---------- below a large graph: what it can't say ---------- */
+.pg-below { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+.pg-more { position: relative; min-width: 0; padding: 16px 20px; overflow: hidden; } .pg-more > p { margin-top: 5px; color: var(--soft); } .pg-more p b { color: #fff; }
+.pg-bar { display: grid; grid-template-columns: 124px 1fr 62px; align-items: center; gap: 10px; margin-top: 9px; line-height: 1.1; } .pg-bar b { text-align: right; white-space: nowrap; }
+.pg-bar u { position: relative; height: 14px; background: linear-gradient(#a9a4b3 0 0) left / var(--p) 100% no-repeat #3b3643; }
+.pg-more table { width: 100%; margin-top: 4px; border-collapse: collapse; line-height: 1.2; } .pg-more :is(th, td) { padding: 4px 0; text-align: right; font-weight: 500; } .pg-more thead th { font-size: 15.5px; color: var(--soft); } .pg-more tbody th { text-align: left; }
+.pg-more td.soft { color: var(--soft); }
+
+.pg-one.deaths .pt.big { --h: clamp(170px, calc(100vh - 442px - var(--queued, 0px) - var(--two-rows, 0px)), 830px); }
+/* The times you went down first. In a small window they get the whole width, else a time stands alone on a line. */
+@media (max-width: 1279px) { .pg-below:has(.pg-times) { grid-auto-flow: row; } }
+.pg-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } .pg-times a { padding: 9px 14px; border-radius: 6px; background: var(--panel-2); line-height: 1.3; } .pg-times :is(b, span) { display: block; } .pg-times span { color: var(--soft); font-size: 16px; } .pg-times a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+
+/* What you play with: two lists on its page. */
+.pg-with .pg-more { background: var(--panel-2); } .pg-with .pg-head > p:last-child { margin-left: auto; text-align: right; }
+.pg-with .pg-bar { grid-template-columns: 190px 1fr 44px; } .pg-with .pg-bar u { background-color: transparent; } .pg-with td:last-child { width: auto; } .pg-with .pg-more :is(td, thead th) { padding-left: 22px; white-space: nowrap; }
+.pg-with .pg-below { grid-auto-flow: row; grid-template-columns: 3fr 2fr; margin-top: 12px; } .pg-with .pg-more table :is(tbody th, td) { padding-top: 7px; padding-bottom: 7px; vertical-align: top; } .pg-with tbody th span { display: block; font-size: 16px; color: var(--soft); }
+.pg-with .pg-foot { margin-top: 14px; }
+
+/* ---------- one stat, large ---------- */
+/* No room for all of it: the kinds of games go below the stats, and the graph gets that much lower. */
+@media (max-width: 1499px) { .pg-top:has(.pg-tabs + :is(.chips, .pg-modes)) ~ .pg-one { --two-rows: 20px; } }
+.pg-top:has(.pg-tabs) { flex-wrap: wrap; }
+.pg-tabs { display: flex; gap: 2px 24px; margin-right: auto; }
+.pg-tabs .tab { border-bottom: 3px solid transparent; white-space: nowrap; } .nl .pg-tabs .tab.active { border-color: var(--white); }
+.pg-one { padding: 20px 24px; }
+.pg-head { display: flex; align-items: center; gap: 28px; min-height: 84px; } .pg-head > strong { font-size: 84px; } .pg-head > p { line-height: 1.3; color: var(--soft); } .pg-head .chips { margin-left: auto; align-self: start; }
+.pg-one:has(.pg-rank) .pt { margin: 0 24px 34px 96px; --h: clamp(200px, calc(100vh - 390px - var(--queued, 0px)), 860px); }
+.pg-foot { display: flex; flex-wrap: wrap; gap: 4px 34px; min-height: 24px; color: var(--soft); } .pg-foot b { color: #fff; } .pg-dot { display: inline-block; width: 11px; height: 11px; margin-right: 8px; border-radius: 50%; }
+
+@media (max-width: 1279px), (max-height: 739px) {
+  .nl .pg { padding: 12px 20px 24px; font-size: 16px; }
+  .pg-top { gap: 6px 14px; margin-bottom: 10px; } .nl .pg-top h1 { font-size: 30px; }
+  .pg-grid, .pg-below { gap: 9px; margin-top: 0; } :is(.pg-one, .pg-grid) + .pg-below { margin-top: 9px; } .pg-else { gap: 9px; margin-top: 9px; } .pg-else a { padding: 10px 34px 10px 14px; } .pg-else svg { right: 14px; }
+  .pg-stat { padding: 10px 14px 32px; --h: clamp(48px, calc((100vh - 512px - var(--queued, 0px)) * .38), 320px); } .pg-now { margin: 2px 0 12px; } .pg-now > strong { font-size: 46px; } .pg .pg-now .pg-says b { font-size: 25px; } .pg h3 { font-size: 22px; } .pg-stat h3 small { font-size: 15px; }
+  .pg-climb { padding: 14px 18px 32px; --h: clamp(64px, calc((100vh - 512px - var(--queued, 0px)) * .61), 480px); } .pg-top1 { margin-bottom: 20px; } .pg-rank { font-size: 18px; } .pg-rank img { width: 78px; height: 78px; } .pg-rank strong { font-size: 58px; } .pg .pg-top1 .pg-says b { font-size: 40px; }
+  .pg-more { padding: 12px 14px; } .pg-bar { grid-template-columns: 112px 1fr 54px; gap: 8px; margin-top: 7px; }
+  .pg-tabs { gap: 2px 16px; } .nl .pg-tabs .tab { font-size: 19px; }
+  .pg-one { padding: 14px 18px; } .pg-head { min-height: 62px; gap: 20px; } .pg-head > strong { font-size: 62px; } .pt.big { margin-top: 34px; --h: clamp(170px, calc(100vh - 356px - var(--queued, 0px) - var(--two-rows, 0px)), 460px); }
+}
+
