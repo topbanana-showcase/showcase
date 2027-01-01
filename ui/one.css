@@ -1,0 +1,80 @@
+/* ONE PLAYER: what a highlight has beside the video of its game (one.js). */
+/* The one that plays is lit, as the whole game or a round is over the video. */
+/* Beside the video: the feed on top, where the game has its own, and the highlights below it.
+   While one plays its name and buttons are on top, and the highlights stay where they are.
+   They go to the side, with a part of the next one in sight: one row, two where there's height.
+   The rest is the feed's. */
+.nl .side.feedbox { container-type: size; } .picks { --card: min(100cqw * .435 / 2.1, 16cqh); }
+.nl .picks .h-recent { grid: var(--card) / none; grid-auto-flow: column; grid-auto-columns: 43.5%; gap: 8px; margin: -3px; padding: 3px; overflow: auto hidden; scrollbar-width: none; }
+.nl .picks .h-recent .shot { height: var(--card); aspect-ratio: auto; } .nl .picks .h-recent span { left: 10px; bottom: 8px; font-size: 20px; }
+.nl .picks .h-recent:not(:has(> :nth-child(3))) { grid-auto-columns: calc(50% - 4px); }
+@container (min-height: 760px) { .nl .picks .h-recent:has(> :nth-child(3)) { grid-template-rows: repeat(2, var(--card)); } .nl .picks .h-recent:not(:has(> :nth-child(5))) { grid-auto-columns: calc(50% - 4px); } }
+/* More of them than fit: they fade out at the side, until you're at the end. */
+.picks .h-recent { mask: linear-gradient(#000, #000) left / 100% 100% no-repeat, linear-gradient(90deg, #000, transparent) right / 30px 100% no-repeat; animation: h-side linear; animation-timeline: scroll(self inline); }
+@keyframes h-side { from, 85% { mask-size: calc(100% - 30px) 100%, 30px 100%; } }
+.nl .feedbox > .picks:empty { display: none; } .nl .side.feedbox { overflow: visible; } .nl .feedbox > .picks { margin: 8px -3px 0; } .nl .one-hl .feedbox > .picks { margin-top: 0; display: flex; flex-direction: column; } .one-hl .picks > * { flex: none; } .nl .one-hl .picks .h-more { margin-top: auto; }
+.nl .events .ev { padding-block: 4px; }
+/* The feed has a panel of its own, its heading in it, and starts and ends level with the video (the owner, January 1).
+   The round's name lies on the panel like every other line: no strip of its own, no empty row before it. */
+.fb-card { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 11px 0 6px 14px; border-radius: 10px; background: var(--panel); box-shadow: var(--behind); }
+.nl .fb-card .events { margin: 2px 0 0 -6px; } .nl .fb-card .events .ev-round { padding: 5px 6px 4px; background: var(--panel); } .nl .fb-card .ev:is(:hover, .pointed) { background: var(--panel-2); }
+/* The bar's shadow falls below it and beside it, not on the video: cut off on a layer of its own, because its small menus open upwards. */
+.nl main:not(:fullscreen) .controls { position: relative; } .nl main:not(:fullscreen) .controls::before { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--behind); clip-path: inset(0 -60px -60px); pointer-events: none; } .nl .feedbox > .picks { box-shadow: var(--behind); }
+.nl .fb-head { flex: none; display: grid; grid-template-columns: 1fr auto; grid-template-rows: 24px 24px; align-items: center; gap: 0 10px; margin: 0; padding-right: 12px; } .nl .fb-head:not(:has(.menu-wrap)) { grid-template-rows: 24px; } .fb-head .menu-wrap { grid-row: 2; justify-self: start; } .fb-head .viewbar { grid-area: 1 / 2 / 3; align-self: start; } .fb-head .spacer { display: none; }
+/* The whole game's buttons, in one line; while it's exported there is a Stop as well. */
+.nl .game-page .picks .gm-own .pk-more > div:first-child { flex-wrap: nowrap; } .nl .game-page .picks .gm-own .pk-more > div:first-child:has(#export-stop:not([hidden])) { flex-wrap: wrap; } .nl .game-page .picks .gm-own .pk-more .export-btn { flex: 1 1 auto; white-space: nowrap; } .gm-own .btn { white-space: nowrap; }
+.nl .fb-head #b-add { white-space: nowrap; gap: 5px; height: 24px; padding: 0 !important; color: var(--soft); } .nl .fb-head #b-add:hover:not(:disabled) { color: #fff; } .nl .fb-head .pc-adds { top: calc(100% + 6px); bottom: auto; left: 0; right: auto; transform-origin: 0 0; } .fb-head #b-add svg { width: 14px; height: 14px; }
+@container (max-height: 420px) { .picks { --card: 62px; } .nl .picks .h-recent span { left: 8px; bottom: 7px; font-size: 17px; } .nl .picks .h-more { margin-bottom: 6px; } .nl .feedbox > .picks { margin-top: 8px; } .nl .one-hl .feedbox > .picks { margin-top: 0; } }
+/* Low: the heading in one line, so the room goes to the feed. */
+@container (max-height: 340px) { .fb-card { padding: 7px 0 3px 14px; } .nl .fb-head, .nl .fb-head:not(:has(.menu-wrap)) { grid-template: 28px / auto 1fr auto; column-gap: 16px; } .fb-head .h-more { grid-area: 1 / 1; } .fb-head .menu-wrap { grid-area: 1 / 2; } .fb-head .viewbar { grid-area: 1 / 3; align-self: center; } .nl .events .ev { padding-block: 1px; line-height: 1.25; } .nl .events .ev-round { display: none; } }
+.nl .picks .h-recent [aria-current] { box-shadow: 0 0 0 3px #fff; } .nl .picks .h-recent [aria-current]::after { content: none; } .picks .h-recent .star { position: absolute; z-index: 1; right: 6px; top: 6px; width: 17px; height: 17px; color: var(--gold); }
+.nl .picks .h-more { margin: 0 0 7px; } .nl .fb-head .h-more { margin: 0; } .nl .picks .pk-none { margin: 0 0 12px; } .picks .h-say { margin: 0 0 4px; }
+.picks .pk-more { padding: 0; } .picks .pk-more > div:first-child { flex-wrap: wrap; } .picks .pk-more > div:first-child > .btn:first-child { flex: 1 1 110px; } .picks .pk-more .btn { padding: 0 12px; } .picks .pk-more .mk { flex: none; flex-wrap: nowrap; gap: 8px; margin: 0; } .picks .pk-more .mk button { height: 34px; }
+/* In a narrow window all four just fit in one line. */
+.picks { container-type: inline-size; } @container (max-width: 270px) { .picks .pk-more > div:first-child { gap: 6px; } .picks .pk-more .btn { padding: 0 7px; } .picks .pk-more > div:first-child > .btn:first-child { flex-basis: 100px; } .picks .pk-more .mk { gap: 6px; } .picks .pk-more .mk button { width: 30px; padding: 0; } }
+.nl .picks .sv[aria-pressed=true] { background: var(--panel-2); border-color: #fff; color: #fff; }
+.picks .pk-more .se { display: block; height: auto; margin-top: 8px; } .picks .se-line { cursor: pointer; min-height: 40px; } .picks .se-line[hidden] { display: none; } .picks .se-line + .se-line { border-top: 1px solid var(--line); }
+.picks .se .se-sw { appearance: none; margin: 0; cursor: pointer; } .picks .se .se-sw:checked { background: var(--white); } .picks .se-sw:checked::after { transform: translateX(22px); background: #1a1406; }
+.picks .se-t p { margin: 0; color: var(--soft); font-size: 15px; line-height: 1.3; }
+/* The red pieces wait outside its right edge, unseen: with them the page could be pulled sideways. Only the line is cut: a menu may go past the page. */
+.one-hl #h-line { overflow-x: clip; overflow-clip-margin: 14px; } #h-line:not(:has(.rl-over.on)) .rl-zoom { visibility: hidden; } #speed:disabled { opacity: .4; }
+/* The button that makes the clip, and how big the file gets. */
+.cp { display: flex; flex: 1 1 150px; } .cl-row .cp { flex: none; } .nl .cp > .btn { border-radius: 7px 0 0 7px; } .cp > .btn:first-child { flex: 1; } .nl .cp > .btn[data-size] { flex: none; width: 32px; min-width: 0; margin-left: 1px; padding: 0; justify-content: center; border-radius: 0 7px 7px 0; } .nl .cp > .btn:nth-child(2):not([hidden], [data-size]) { margin-left: 6px; border-radius: 7px; } .cp > .btn:nth-child(2):not([hidden], [data-size]) + [data-size] { display: none; }
+.cp-menu { position: fixed; inset: auto; width: 250px; margin: 0; padding: 6px; border: 1px solid var(--edge); border-radius: 9px; background: var(--panel-2); color: #fff; box-shadow: 0 14px 34px rgba(0,0,0,.5); } .cp-menu button:disabled { opacity: .45; cursor: default; } .cp-menu i { display: block; height: 1px; margin: 5px 8px; background: var(--edge); } .cp-menu button { display: block; width: 100%; padding: 8px 12px; border: 0; border-radius: 6px; background: none; color: inherit; text-align: left; cursor: pointer; }
+.cp-menu b { display: block; font: 700 17px/21px var(--font-body); } .cp-menu small { font-size: 15px; line-height: 18px; color: var(--soft); }
+/* The other games' highlights, below the stats. */
+.nl .one-hl .h-other { grid-area: more; margin-top: 18px; } .nl .h-other .h-more { margin: 18px 0 12px; font-size: 26px; } .h-other .hs-clip b { font-size: clamp(20px, 1vw, 26px); }
+.replay.clipping .h-other { display: none; }
+/* Before the click: what you get. */
+.way { position: absolute; z-index: 3; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 8px; border-radius: 6px; background: var(--white); color: var(--ink); font: 700 15px/1 var(--font-body); text-transform: none; pointer-events: none; opacity: 0; }
+.way svg { width: 13px; height: 13px; } :is(.gl, .hm-card, .hs-tile):is(:hover, :focus-visible:not(.been), :has(> .hs-clip:focus-visible:not(.been))):is(:not(.up), .plays) .way { opacity: 1; transition: opacity .15s; } :is(.gl, .hm-card, .hs-tile):not(.plays) .way { transition-delay: .2s !important; } /* it comes with the clip, or by itself where none plays */
+/* It is in the lower left corner, never on a name, and stays while the clip plays: gone after a moment it was only a flicker (the owner, 30 December). */
+.gl > .way, .hm-card .way { left: 10px; top: 118px; height: 30px; padding: 0 12px 0 9px; font-size: 16px; white-space: nowrap; } .hm-card .way { top: auto; bottom: 10px; } :is(.hm-games, .hm-last, .hs-game) .way { left: 8px; bottom: 8px; gap: 5px; height: 22px; padding: 0 8px 0 6px; border-radius: 5px; font-size: 13.5px; } :is(.hm-games, .hm-last, .hs-game) .way svg { width: 11px; height: 11px; }
+.hs-clip > .way { left: 12px; top: 40px; height: 26px; padding: 0 9px 0 7px; font-size: 15px; font-style: normal; white-space: nowrap; } /* a saved montage */
+/* While the clip plays: in its lower left corner. */
+.hm-card.plays .pic > .way { bottom: -26px; } .hm-last .hm-card.plays .pic > .way { bottom: -34px; } .hs-game .hm-card.plays .pic > .way { bottom: 8px; }
+/* At the end of a highlight. */
+.rare { display: contents; } #h-line .rl-k.gap { display: none; } /* what the numbers miss is for the whole game to say */
+.nl .player #h-on { position: absolute; border-color: #8b8694; background: rgba(20,17,24,.86); color: #fff; z-index: 4; right: 16px; bottom: 16px; gap: 8px; height: 40px; padding: 0 12px 0 16px; font-size: 17px; } #h-on svg { width: 18px; height: 18px; } .nl :fullscreen .player #h-on { right: 28px; bottom: 196px; }
+/* The way up from the stats, beside their heading, once they are what you look at. */
+#under { position: relative; } #under .h-more { transition: padding-left var(--dur-fast); } #to-up { display: none; position: absolute; left: 0; top: 0; height: 21px; min-width: 0; padding: 0; border: 0; background: none; font-family: var(--font-body); cursor: pointer; } #under.lower:has(#rds > .h-more) #to-up { display: flex; } #under.lower #rds > .h-more { padding-left: 88px; }
+/* In Trim everything stays where it was: the clip's own buttons take the places of the highlight's (`seat` in clip.js). */
+/* nothing but Delete: as wide as its word */ .nl .picks .pk-more #del-btn:only-child { flex: none; min-width: 110px; justify-content: center; }
+/* its buttons stand elsewhere, so the empty row goes */ .nl .carded .cl-row { display: none; } .replay.clipping:not(.carded) #h-do, .carded :is(#b-clip, #snd-box, #h-do .cp:not(:has(#cl-go)), #h-do .se-line) { display: none; } .replay.carded .controls :is(.vol, .menu-wrap:has(#cl-sound, #speed), #b-fs, #cl-x) { visibility: visible; }
+.nl .carded #cl-x { flex: none; height: 34px; margin-left: 12px; padding: 0 14px; } .carded .menu-wrap:has(#cl-sound) { margin-left: 10px; } @container bar (max-width: 440px) { .nl .carded #cl-x { margin-left: 4px; padding: 0 7px; } .carded .menu-wrap:has(#cl-sound) { margin-left: 3px; } } .carded .cl-time { display: flex; align-items: baseline; gap: 8px; height: 20px; } .nl .carded .cl-len { font-size: 21px; line-height: 20px; } .nl .carded .cl-time .cl-max { display: inline; }
+.nl .carded #h-do .with-show { margin: 0; flex-direction: row-reverse; justify-content: flex-start; min-height: 34px; gap: 8px; } .carded .with-show[hidden] { display: none; } .carded #h-do :disabled { opacity: .4; cursor: default; }
+/* A game without its video: the box that says so is small, and its stats come up from below. */
+.nl .replay.no-film:not(.one-hl) { --vh: min(280px, 100vh - 392px); }
+/* Its video is gone: on to the next one all the same. */
+.one-hl.no-film :is(#b-prev, #b-next) { display: grid; }
+.chip-why { margin-left: 12px; color: var(--soft); font-size: 16px; white-space: nowrap; }
+/* A montage (montage.js): the same page. What it can't do leaves its room, so nothing else moves. */
+.nl .mt-page .h-say h2.hs-name { cursor: default; }
+/* Your last montages, under the feed: two, or two rows of them where there's height, each never higher than a fifth of the side. In the lowest window the feed needs that room. */
+.mt-recent { flex: none; margin: 14px 0; } .mt-recent[hidden] { display: none; } .nl .mt-recent .h-more { margin: 0 0 7px; } .mt-recent .h-recent { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mt-recent .h-recent > :nth-child(n + 3) { display: none; }
+.mt-recent .h-recent .shot { aspect-ratio: auto; height: min(26cqw, 20cqh); } .nl .mt-recent .h-recent span { left: 11px; bottom: 9px; font-size: 20px; } .mt-recent small { display: block; margin-top: 4px; font: 500 15px/16px var(--font-body); text-transform: none; color: #d8d4de; } .mt-recent .h-recent button:not(:hover) .shot { filter: brightness(.8); }
+@container (min-height: 760px) { .mt-recent .h-recent > :nth-child(n + 3) { display: block; } }
+@container (max-height: 320px) { .nl .mt-recent { display: none; } }
+/* One of its highlights plays: its piece already has the name, and in the feed its heading is lit. Which game it's from leads there. */
+.mt-page .rl-now { height: calc(var(--tr) + 14px); } .mt-page .rl-now b { display: none; } .nl .mt-page .events .ev-round.now { background: #37313e; box-shadow: inset 4px 0 0 var(--white); }
+.h-say p a { color: #fff; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; } .h-say p a:hover { text-decoration-thickness: 2px; }

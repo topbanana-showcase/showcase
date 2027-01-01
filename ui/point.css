@@ -1,0 +1,28 @@
+/* ONE WAY TO POINT. The owner, 30 December: "make all of the interactions with hovering over the mouse the same": it gets
+   slightly larger, has a white outline, and plays. So for all that is a game or a highlight, on every page, with the mouse
+   and with the keyboard. Nothing else says what pointing at one of them does. Linked after all the others. */
+
+/* Larger, in its place and in front of the others: 1.05, and a game with its three, which is big already, by as much on the screen,
+   wherever in it the mouse is: from the game to a highlight and on to the next it stays as large. */
+@media (prefers-reduced-motion: no-preference) {
+  .nl :is(a.hm-card, .hs-game, .hs-tile, .hm-pick button, .strip .h-recent button:not([aria-current], .off)):is(:hover, :focus-visible, :has(:focus-visible)) { scale: 1.05; }
+  .nl .gw:is(:hover, :has(:focus-visible)) { scale: 1.02; }
+}
+.nl .hs-game > a.hm-card { scale: none; } .gw, .hs-game { transition: scale var(--dur-fast) var(--ease-out), box-shadow .15s; }
+.nl :is(a.hm-card, .gw, .hs-game, .hs-tile, .hm-pick button, .strip .h-recent button):is(:hover, :focus-visible, :has(:focus-visible)) { z-index: 5; } .gw, .hs-game { position: relative; } .nl .hs-game > a.hm-card.hm-card.hm-card { z-index: auto; } /* its X stays above the clip */
+
+/* The outline. */
+.nl a.hm-card:is(:hover, :focus-visible), .nl .hs-tile:hover > .hs-clip, .nl .hs-clip:focus-visible, .nl .strip .h-recent button:is(:hover, :focus-visible), .nl .hs-game:hover > a.hm-card, .nl .gw:has(> .gl:is(:hover, :focus-visible)) { outline: 0; box-shadow: 0 0 0 3px #fff, var(--behind); }
+.nl .under :is(.hs-tile:hover > .hs-clip, .hs-clip:focus-visible) { box-shadow: none; } .nl .under :is(.hs-tile:hover > .hs-clip, .hs-clip:focus-visible) > .shot { box-shadow: 0 0 0 3px #fff; }
+/* The slanted ones are cut out of their box, so theirs is drawn inside it. */
+.hm-pick button::after { content: ""; position: absolute; z-index: 3; inset: 0; opacity: 0; transition: opacity .15s; pointer-events: none; --s: calc(.2588 * var(--h)); border: 3px solid #fff; border-left: 0; border-radius: inherit; background: linear-gradient(105deg, transparent calc(var(--s) - .5px), #fff calc(var(--s) + .5px) calc(var(--s) + 2.5px), transparent calc(var(--s) + 3.5px)) border-box; }
+.hm-pick button:is(:hover, :focus-visible) { outline: 0; } .hm-pick button:is(:hover, :focus-visible)::after { opacity: 1; }
+
+
+/* One of the three under a game plays in the game's large picture: each of the two has its own outline, nothing in between (a
+   piece that joined them was tried, and out the same day), and the other two step back. */
+.gw > .gl::after { content: ""; position: absolute; z-index: 4; inset: 0; border-radius: 9px; pointer-events: none; }
+.gw:has(> .gl.pv):has(.hs-tile.up) > .gl { border-radius: 9px; overflow: hidden; } .gw:has(> .gl.pv):has(.hs-tile.up) > .gl::after { box-shadow: inset 0 0 0 3px #fff; }
+.gw .hs-clip > .shot { transition: filter .15s; } .gw:has(.hs-tile:is(:hover, .up)) .hs-tile:not(:hover, .up) .shot { filter: brightness(.5); }
+/* Rows that slide sideways cut off what is outside them: room for the larger one and its outline. */
+.nl .hm-games .row { padding-block: 9px; margin-block: -9px; } .nl .strip .h-recent { margin: -9px -3px; padding: 9px 3px; }

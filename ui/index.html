@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" class="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Showcase</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="progress.css" />
+  <link rel="stylesheet" href="settings.css" />
+  <link rel="stylesheet" href="look.css" />
+  <link rel="stylesheet" href="pages.css" />
+  <link rel="stylesheet" href="look2.css" />
+  <link rel="stylesheet" href="with.css" />
+  <link rel="stylesheet" href="home.css" />
+  <link rel="stylesheet" href="one.css" />
+  <link rel="stylesheet" href="strip.css" />
+  <link rel="stylesheet" href="narrow.css" />
+  <link rel="stylesheet" href="point.css" />
+  <link rel="stylesheet" href="press.css" />
+  <link rel="stylesheet" href="dial.css" /><!-- TEMPORARY-DIAL -->
+</head>
+<body>
+  <script src="start.js"></script><!-- first: its logo is the first thing to be seen -->
+  <header class="topbar" data-tauri-drag-region>
+    <a class="brand" href="#/">
+      <svg class="brand-mark" viewBox="14.5 8.5 41.5 44.5" aria-hidden="true"><path d="M15.00 10.07A1.20 1.20 0 0 1 16.80 9.03L23.64 12.94A1.20 1.20 0 0 1 24.20 14.29L17.36 40.06A1.20 1.20 0 0 1 15.00 39.75Z" fill="#807a8c"/><path d="M28.38 17.38A1.20 1.20 0 0 1 30.14 16.65L37.53 20.88A1.20 1.20 0 0 1 38.10 22.23L31.78 46.00A1.20 1.20 0 0 1 31.22 46.73L21.18 52.47A1.20 1.20 0 0 1 19.42 51.12Z" fill="#ffffff"/><path d="M42.27 25.32A1.20 1.20 0 0 1 44.03 24.59L55.18 30.96A1.20 1.20 0 0 1 55.18 33.04L40.04 41.69A1.20 1.20 0 0 1 38.28 40.34Z" fill="#f5c33b"/></svg>
+      <span><b>Showcase</b></span><small id="version"></small>
+    </a>
+    <div id="new-version" role="status" hidden></div>
+    <button id="status-pill" class="pill pill-idle" title="What the recorder is doing" aria-expanded="false"><span class="dot"></span><span class="label">Starting…</span></button>
+    <nav class="nav">
+      <a href="#/" data-route="home">Home</a>
+      <a href="#/games" data-route="games">Games</a>
+      <a href="#/highlights" data-route="highlights">Highlights</a>
+      <a href="#/progress" data-route="progress">Progress</a>
+      <a href="#/settings" data-route="settings">Settings</a>
+    </nav>
+    <div class="winctl">
+      <button id="w-min" title="Minimize" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5h10" /></svg></button>
+      <button id="w-max" title="Maximize" aria-label="Maximize"><svg viewBox="0 0 10 10"><rect x="0.5" y="0.5" width="9" height="9" /></svg></button>
+      <button id="w-close" class="close" title="Close" aria-label="Close"><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" /></svg></button>
+    </div>
+  </header>
+  <div id="status-pop" class="st-panel" role="dialog" aria-label="What the recorder is doing" hidden></div>
+  <main id="app"></main>
+  <div id="toast" popover="manual" class="toast" hidden></div>
+  <script src="marks.js"></script>
+  <script src="gear.js"></script>
+  <script src="sound.js"></script>
+  <script src="mic.js"></script>
+  <script src="clip.js"></script>
+  <script src="recap.js"></script>
+  <script src="scrub.js"></script>
+  <script src="reel.js"></script>
+  <script src="hold.js"></script>
+  <script src="moments.js"></script>
+  <script src="game.js"></script>
+  <script src="rounds.js"></script>
+  <script src="stats.js"></script>
+  <script src="plot.js"></script>
+  <script src="card.js"></script>
+  <script src="progress.js"></script>
+  <script src="home.js"></script>
+  <script src="games.js"></script>
+  <script src="menu.js"></script>
+  <script src="picks.js"></script>
+  <script src="banner.js"></script>
+  <script src="film.js"></script>
+  <script src="over.js"></script>
+  <script src="showcase.js"></script>
+  <script src="strip.js"></script>
+  <script src="one.js"></script>
+  <script src="montage.js"></script>
+  <script src="dial.js"></script><!-- TEMPORARY-DIAL -->
+  <script src="compare.js"></script>
+  <script src="updates.js"></script>
+  <script src="notes.js"></script>
+  <script src="whats-new.js"></script>
+  <script src="settings.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

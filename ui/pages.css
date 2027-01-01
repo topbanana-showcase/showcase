@@ -1,0 +1,321 @@
+/* The pages, on top of look.css: a game's plate and header, Stats, Home. */
+
+/* ---------- a game: its plate, its result, its header ---------- */
+.gm-map { position: relative; display: flex; align-items: center; padding: 0 30px 0 18px; background: var(--mc, #57505f); clip-path: var(--flag); }
+.nl .gm-map .mapname { margin: 0; font: italic 800 33px/1.1 var(--font-display); color: #fff; letter-spacing: 0; text-transform: uppercase; white-space: nowrap; text-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.gm-res { display: grid; place-items: center; height: 40px; min-width: 96px; padding: 0 20px; background: var(--grey); color: #fff; clip-path: var(--flag); font: italic 800 21px/1 var(--font-display); text-transform: uppercase; white-space: nowrap; }
+.gm-res.won { background: var(--gold); color: var(--ink); font-size: 25px; }
+.gm-res.low { background: var(--low); color: #e6e4ea; }
+.gm-res.live { background: var(--fin); }
+
+/* A recording wider than 16:9 gets a wider page, where the window has the room. */
+.nl .page.game-page { max-width: max(1360px, min(1360px * var(--va, 1.7778) / 1.7778, (100vh - 356px - var(--queued, 0px)) * var(--va, 1.7778) + 368px)); padding: 0 24px 24px; }
+/* A large window: the video is as large as it has room for, as in the highlight player, with a list of 440 px beside it. */
+@media (min-width: 1420px) { .nl .page.game-page { max-width: max(1420px, (100vh - 352px - var(--queued, 0px)) * var(--va, 1.7778) + 506px); } .nl .replay { --list: 378px; } }
+.nl .report-head.gm-head { display: block; margin: 0 0 14px; }
+main:not(:fullscreen):has(> .game-page) { scrollbar-gutter: stable; } /* Stats is shorter than Replay: nothing moves sideways */
+.gm-top { display: flex; align-items: center; gap: 14px; height: 66px; }
+.gm-top .gm-map { height: 46px; min-width: 230px; border-radius: 6px 0 0 6px; }
+.gm-top .gm-res { height: 46px; margin-left: -20px; padding: 0 26px 0 30px; clip-path: var(--slab); }
+.gm-back { display: flex; align-items: center; gap: 9px; min-width: 78px; font-size: 17px; font-weight: 700; color: var(--soft); }
+.gm-back::before { content: ""; width: 9px; height: 9px; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg); }
+
+.nl .gm-rs { font: italic 800 24px/1 var(--font-display); color: var(--soft); white-space: nowrap; } .nl .gm-rs.up { color: var(--gold); }
+.nl button.gm-rs { margin: 0; padding: 0; border: 0; background: none; cursor: pointer; text-decoration: underline; text-decoration-color: var(--grey); text-underline-offset: 5px; } .nl button.gm-rs:hover { text-decoration-color: currentColor; }
+.gm-meta { font-size: 17px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gm-bar { display: flex; align-items: center; gap: 10px; min-height: 42px; }
+.gm-head > p { margin: 10px 0 0; font-size: 16px; } .gm-note { display: flex; align-items: center; gap: 14px; color: var(--soft); }
+.nl .gm-head .gm-note .read-how { margin: 0; font-size: 16px; color: var(--soft); } .gm-note [data-readnow] { margin: 0 !important; }
+.gm-warn { padding: 9px 14px; background: var(--panel); box-shadow: inset 4px 0 0 #c2213d; }
+
+/* ---------- Stats: every round of the game, under its video ---------- */
+#under { margin-top: 26px; scroll-margin-top: 14px; } #under .h-more { margin: 0 0 10px; }
+.rds { width: 100%; border-collapse: separate; border-spacing: 0 5px; font-variant-numeric: tabular-nums; } .rds thead th { padding: 0 8px; font: 600 16px/20px var(--font-body); color: var(--soft); text-align: left; }
+.rds tbody :is(th, td) { height: 62px; padding: 5px 8px; background: var(--panel); text-align: left; vertical-align: middle; } .rds tbody th { width: 1%; padding-left: 16px; border-radius: 8px 0 0 8px; font: italic 800 21px/1 var(--font-display); text-transform: uppercase; white-space: nowrap; }
+.rds td b { display: block; font: italic 800 30px/1 var(--font-display); } .rds td:not(.rd-w) { width: 92px; white-space: nowrap; } .rds small { display: block; margin-top: 2px; font-size: 15px; line-height: 17px; color: var(--soft); } .rds .good b { color: var(--gold); }
+.rds .rd-e { width: 128px !important; padding-left: 20px; } .rds .rd-e b { font-size: 24px; text-transform: uppercase; } .rds .won .rd-e b { color: var(--gold); } .rds .rd-w { padding-right: 16px; border-radius: 0 8px 8px 0; font-size: 16px; line-height: 1.3; } .rd-w b { display: inline !important; font: inherit !important; font-weight: 700 !important; }
+.rds .all :is(th, td) { background: none; }
+.unsure { opacity: .75; } .unsure sup { margin-left: .18em; font: 700 max(.5em, 13px)/0 var(--font-body); vertical-align: .55em; }
+.rd-again { margin-top: 22px; display: flex; align-items: center; gap: 14px; font-size: 16px; color: var(--soft); } .rd-again[hidden] { display: none; } .rd-again .btn { flex: none; } .rd-again span { max-width: 78ch; }
+.rd-how { margin-top: 22px; font-size: 16px; color: var(--soft); } .rd-how > p { margin: 0 0 4px; } .nl .rd-how .read-check { font-size: 16px; } .rd-how ul { margin: 6px 0; padding-left: 20px; }
+.rd-how summary { width: fit-content; margin-top: 8px; padding: 3px 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; } .rd-how table { margin-top: 10px; }
+
+@media (max-width: 1279px), (max-height: 739px) {
+  .nl .page.game-page { padding: 0 20px 20px; }
+  .gm-top { height: 52px; gap: 11px; } .gm-top :is(.gm-map, .gm-res) { height: 38px; } .gm-top .gm-map { min-width: 170px; } .gm-top .gm-res { min-width: 0; } .gm-meta { font-size: 16px; } .gm-bar { min-height: 38px; }
+  .nl .gm-map .mapname { font-size: 27px; } .nl .gm-rs { font-size: 21px; }
+  .rds tbody :is(th, td) { height: 54px; padding: 4px 5px; } .rds tbody th { padding-left: 12px; font-size: 18px; } .rds td b { font-size: 25px; } .rds td:not(.rd-w) { width: 76px; } .rds .rd-e { width: 104px !important; padding-left: 12px; } .rds .rd-e b { font-size: 20px; } .rds small { font-size: 14px; line-height: 16px; } .rds .rd-w { font-size: 15px; line-height: 1.25; }
+}
+/* the rank score's box, under the number it changes */
+.nl .gm-head .rs-pop { width: fit-content; margin: 0 0 10px 92px; } .nl .rs-pop label { font-size: 15.5px; letter-spacing: 0; text-transform: none; color: var(--soft); } .nl .rs-pop input { font-size: 16px; }
+.nl .gm-head .gm-note .read-how { font-style: normal; }
+
+/* ---------- a map's picture ----------
+   It is the game's loading screen: only its scenery is ever shown, from 32% to
+   98% across and 34.5% to 79.5% down, clear of the name, the cards at the left
+   and the tip at the bottom, also one of three lines, whatever the shape of the box (--w by --h).
+   --s is how wide the whole screen is drawn for that. */
+:is(.hm-hero .fr > i, .hm-pick i, .hm-card .pic, .shot, .gl-pic) { container-type: size; isolation: isolate; }
+:is(.hm-hero .fr > i, .hm-pick i, .hm-card .pic, .shot, .gl-pic)::before { content: ""; position: absolute; inset: 0; z-index: -1; }
+:is(.hm-hero .fr > i, .hm-pick i, .hm-card .pic, .shot, .gl-pic)::before, .light::after {
+  --w: 100cqw; --h: 100cqh; --s: max(var(--w) / .66, var(--h) / .2531);
+  background: var(--shade, linear-gradient(transparent 0 0)), var(--art, none) calc(-.32 * var(--s) - .15 * (.66 * var(--s) - var(--w))) calc(-.194 * var(--s) - .5 * (.2531 * var(--s) - var(--h))) / var(--s) auto no-repeat;
+}
+.hm > .light { container-type: size; } .light::after { --w: 352px; }
+
+/* ---------- Home: the moment has a frame of its own; you, the Top 3 and your games stand around it ---------- */
+#home { --edge-r: 28px; display: flex; flex-direction: column; min-height: 100%; height: 100%; }
+#home > :is(#dash-banner, #dash-mic):not(:empty) { padding: 14px var(--edge-r) 0 28px; }
+/* As low as it goes, and never lower than the words on your card need: then the page scrolls,
+   and the bar for that takes its room from the edge (--edge-r), so nothing moves. */
+#hm { flex: 1 0 544px; display: grid; }
+@media (min-width: 1280px) and (min-height: 740px) { #home { --edge-r: calc(100% - 100vw + 28px); } }
+.hm { position: relative; isolation: isolate; display: grid; min-height: 0; padding: 26px var(--edge-r) 28px 28px; grid-template: "you t t" 44px "you hero pick" minmax(min-content, 1fr) "last games games" 232px / 300px minmax(0, 1fr) 262px; column-gap: 12px; }
+.nl .hm :is(h1, h2) { margin: 0; font: italic 800 34px/1 var(--font-display); text-transform: uppercase; }
+/* one clean piece of the map's colour behind your card, never behind small words */
+.hm > .light { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.light::before { content: ""; position: absolute; top: 0; bottom: 0; left: -400px; width: 752px; background-color: var(--mc, #57505f); transform: skewX(-15deg); transform-origin: 0 0; transition: background-color .4s; }
+.lit :is(.hm-you, .hm-hero, .hm-pick) { filter: var(--behind-cut); }
+.nl .hm .hm-t { grid-area: t; margin-left: 26px; }
+.hm-hero { grid-area: hero; margin-left: 26px; container-type: size; }
+.hm-hero .fr { position: relative; height: 100%; background: #000; clip-path: var(--flag); border-radius: 10px 0 0 10px; overflow: hidden; cursor: pointer; }
+.hm-hero .fr > :is(i, video, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .hm-hero .fr > i { background: var(--mc, #57505f); }
+/* Only one: it has the whole width. */
+.hm:has(.hm-pick:empty) .hm-hero { grid-column: 2 / -1; } .hm:has(.hm-pick:empty) .hm-hero .fr { clip-path: none; border-radius: 10px; } .hm-pick:empty { display: none; }
+.hm-hero video[hidden] { display: none; }
+.hm-hero .fr::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(0deg, rgba(14,12,16,.95), transparent); pointer-events: none; }
+.hm-hero.none .fr { cursor: default; }
+/* The map and the day on top, the highlight's own name with its buttons below: the middle stays free (the owner's own, 30 December). */
+.hm-hero .say { position: absolute; z-index: 1; left: 24px; right: 32%; top: 22px; bottom: 22px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; } .hm-hero .hm-map { margin-bottom: auto; } .nl .hm .hm-hero h1 { font-size: 34px; } .hm-hero :is(h1, p b) { text-wrap: balance; } .hm-hero p { margin: 4px 0 13px; font-size: 17.5px; } .hm-hero p b { display: block; font-weight: 500; color: #dcd9e0; }
+.nl .hm-hero .go { height: 40px; padding: 0 20px; font: italic 800 22px/1 var(--font-display); text-transform: uppercase; } .hm-hero .go svg { width: 16px; }
+.hm-go { display: flex; gap: 10px; } .nl .hm-hero .sv.go { min-width: 92px; font-size: 20px; } .nl .hm-hero :is(.sv.go[aria-pressed=false], .hm-snd) { background: rgba(28,25,32,.82); border-color: #8b8694; color: #fff; } .nl .hm-hero .hm-snd { width: 44px; height: 40px; padding: 0; justify-content: center; } .hm-snd svg { width: 22px; height: 22px; }
+.hm-pick { grid-area: pick; container-type: size; display: grid; align-content: start; gap: 10px; }
+.hm-pick button { --h: calc((100cqh - 10px * (var(--n) - 1)) / var(--n)); position: relative; height: var(--h); margin-left: calc(-.268 * (var(--h) * (var(--i) + 1) + 10px * var(--i))); padding: 0; border: 0; background: #000; clip-path: var(--flag-left); border-radius: 0 10px 10px 0; overflow: hidden; text-align: left; color: #fff; cursor: pointer; }
+.hm-pick i:where(:not(.cd-v, .cd-v *)) { position: absolute; inset: 0; background: var(--mc, #57505f); opacity: .45; transition: opacity .15s; } .hm-pick button:hover i:where(:not(.cd-v, .cd-v *)) { opacity: .75; } .hm-pick [aria-current] i { opacity: 1; }
+.hm-pick span { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: baseline; gap: 10px; padding: 26px 12px 11px 24px; background: linear-gradient(0deg, rgba(14,12,16,.92) 35%, transparent); font: italic 800 23px/1.02 var(--font-display); text-transform: uppercase; } .hm-pick b { font-size: 32px; } .hm-pick [aria-current] span { box-shadow: inset 0 -5px 0 rgba(241,240,243,.3); }
+/* How far the one that plays is. */
+/* A highlight of the match has the gold tag here too, without the frame: the one that plays stays the bright one. */
+.hm-gold { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 15px 0 14px; background: var(--gold); color: var(--ink); clip-path: var(--slab); text-shadow: none; } .hm-gold .star { width: 17px; height: 17px; } .hm-pick b.hm-gold { align-self: center; margin-left: -6px; font-size: 26px; line-height: 1; }
+.hm-pick [aria-current] span::after { content: ""; position: absolute; left: 0; bottom: 0; width: var(--p, 100%); height: 5px; background: var(--white); }
+
+/* you: a card in the metal of your rank, with Progress in short */
+.hm-you { --m1: #d9d5de; --m2: #75707f; grid-area: you; padding: 7px; border-radius: 18px; background: linear-gradient(135deg, var(--m1), var(--m2) 30%, var(--m1) 48%, var(--m2) 70%, var(--m1)); } .hm-you .face { height: 100%; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: var(--face); }
+.nl .hm-you h1 { padding: 15px 18px 13px; overflow-wrap: anywhere; } .hm-rank { display: flex; align-items: center; gap: 14px; padding: 9px 18px; background: linear-gradient(150deg, color-mix(in srgb, var(--m2) 85%, #000), #221d22 95%); } .hm-rank img { width: 70px; height: 70px; } .hm-rank b { font: italic 800 38px/1 var(--font-display); text-transform: uppercase; } .hm-rank:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.cd { flex: 1; display: flex; flex-direction: column; } .hm-you .scope { margin: 0; padding: 11px 18px 0; font-size: 16px; color: var(--soft); } .hm-you .need { padding: 18px; font-size: 17px; color: var(--soft); }
+.cd-s { position: relative; flex: 1 1 54px; min-height: 0; max-height: 270px; display: grid; grid-template: auto auto 1fr / 1fr auto; column-gap: 8px; align-content: start; width: 100%; container-type: size; padding: 4px 18px 2px; border: 0; background: none; color: #fff; text-align: left; cursor: pointer; transition: background-color var(--dur-fast); } .cd-s + .cd-s { flex-basis: 55px; border-top: 1px solid var(--line); } .cd-s:is(:hover, [aria-expanded=true]) { background: var(--panel-2); } .cd-s:focus-visible { outline-offset: -3px !important; }
+.cd-s span { grid-area: 1 / 1 / 2 / 3; margin-top: 4px; white-space: nowrap; font: italic 800 19px/1 var(--font-display); text-transform: uppercase; } .cd-s span::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 4px 9px; border: solid var(--soft); border-width: 0 2px 2px 0; transform: rotate(45deg); opacity: .55; transition: opacity var(--dur-fast); } .cd-s:is(:hover, [aria-expanded=true]) span::after { opacity: 1; } .cd-s b { grid-area: 2 / 1; margin-top: 2px; font: italic 800 32px/1 var(--font-display); } .cd-s em { grid-area: 2 / 2; align-self: end; padding-bottom: 4px; display: flex; align-items: baseline; gap: 5px; font: italic 800 18px/1 var(--font-display); text-transform: uppercase; color: var(--soft); white-space: nowrap; } .cd-s em i { font: 13px/1 var(--font-body); } .cd-s em small { font: 500 15px/1 var(--font-body); text-transform: none; color: var(--soft); } .cd-s em.say { grid-area: 3 / 1 / 4 / 3; align-self: start; margin-top: 3px; padding: 0; font: 500 15.5px/1.2 var(--font-body); text-transform: none; } .cd-s em.up { color: var(--gold); } .cd-s em.better { color: #5ed39a; } .cd-s em.worse { color: #f0445a; } /* as on Progress */
+/* Progress made small: its colours, its line, without the dots (the owner, January 1). Beside the number, and under it where a row is high. */
+/* Across the whole card, under the number: squeezed in beside it, it lost its shape (the owner, 1 January). */ .cd-s svg { position: absolute; left: 18px; top: 58px; width: calc(100% - 36px); height: calc(100% - 67px); overflow: visible; } .cd-s:has(em.say) svg { top: 80px; height: calc(100% - 88px); } .cd-s u { grid-area: 2 / 1 / 3 / 3; align-self: center; height: 10px; margin: 4px 0 0 104px; background: linear-gradient(#a9a4b3 0 0) left / var(--p) 100% no-repeat #3b3643; }
+.cd-menu { position: fixed; inset: auto; width: 270px; margin: 0; padding: 6px; border: 1px solid var(--edge); border-radius: 9px; background: var(--panel-2); color: #fff; box-shadow: 0 16px 40px rgba(0,0,0,.55); font-size: 17px; } .cd-menu:popover-open { animation: fr-pop var(--dur-fast) var(--ease-out); transform-origin: 0 20%; }
+.cd-menu > * { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 38px; padding: 3px 11px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .cd-menu > :is(:hover, :focus-visible) { background: #3f3a47; } .cd-menu > :focus-visible { outline-offset: -2px; } .cd-menu small { display: block; font-size: 14.5px; line-height: 1; color: var(--soft); } .cd-menu b { font: italic 800 22px/1 var(--font-display); color: var(--soft); } .cd-menu [aria-checked=true] { background: var(--white); color: var(--ink); } .cd-menu [aria-checked=true] b { color: inherit; } .cd-menu a { margin-top: 6px; border-top: 1px solid var(--line-2); border-radius: 0 0 6px 6px; color: var(--soft); text-decoration: underline; text-underline-offset: 4px; }
+.hm-last { grid-area: last; } .hm-games { grid-area: games; min-width: 0; margin-left: 26px; } :is(.hm-last, .hm-games) { display: flex; flex-direction: column; min-height: 0; padding-top: 20px; } .nl .hm :is(.hm-last, .hm-games) h2 { display: flex; align-items: center; height: 30px; margin-bottom: 6px; font-size: 27px; }
+.hm-games h2 span { margin-left: auto; display: flex; gap: 6px; } .nl .hm-games h2 .btn { width: 40px; height: 30px; padding: 0; display: grid; place-items: center; } .hm-games [data-go="-1"] svg { transform: scaleX(-1); } .hm-games h2 .btn:disabled { opacity: .35; }
+.hm-games .row { flex: 1; min-height: 0; display: flex; align-items: stretch; gap: 24px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; user-select: none; } .hm-games .row::-webkit-scrollbar { display: none; }
+.hm-day { flex: none; display: flex; flex-direction: column; } .hm-day h3 { width: max-content; margin: 0 0 5px; font: 500 16px/1.3 var(--font-body); color: var(--soft); } .hm-day > div { flex: 1; min-height: 0; display: flex; gap: 12px; }
+.hm-card { position: relative; flex: none; width: 206px; display: flex; flex-direction: column; border-radius: 8px; overflow: hidden; background: var(--panel); } a.hm-card:hover { background: var(--panel-2); } .hm-card:focus-visible { outline-offset: -3px !important; }
+.hm-card .pic { position: relative; flex: 1; min-height: 0; background: var(--mc, #57505f); } .hm-card .gm-res { position: absolute; left: 0; top: 0; height: 30px; min-width: 0; padding: 0 20px 0 12px; font-size: 20px; clip-path: var(--flag); }
+.hm-card .gm-map { flex: none; height: 36px; padding: 0 12px; clip-path: none; } .nl .hm-card .gm-map .mapname { font-size: 24px; } .hm-card small { padding: 6px 12px 8px; font-size: 16px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-last .hm-card { flex: 1; width: auto; min-height: 0; } .hm-last .gm-res { height: 40px; padding: 0 28px 0 16px; font-size: 28px; clip-path: var(--flag); } .hm-last .gm-map { height: 48px; padding: 0 16px; } .nl .hm-last .hm-card .gm-map .mapname { font-size: 36px; }
+.hm-last p { display: flex; gap: 22px; margin: 0; padding: 8px 16px 10px; font-size: 18px; } .hm-last p .up { color: var(--gold); }
+.hm-card.live { padding: 16px; box-shadow: inset 0 5px 0 var(--fin); font-size: 17px; } .hm-card.live > b { font: italic 800 34px/1.1 var(--font-display); text-transform: uppercase; } .hm-card.live > span { color: var(--soft); } .live-btns { display: flex; gap: 8px; } .hm-card .live-btns .btn { flex: 1; padding: 0 6px; justify-content: center; }
+.hm-more { flex: none; align-self: center; padding: 0 30px 0 6px; font-size: 18px; font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
+.hm-none { padding: 18vh 40px; } .page .hm-none { padding: calc(18vh - 20px) 12px; } /* the page has some already: every tab starts at the same place */ .nl .hm-none h1 { margin: 0 0 10px; font: italic 800 72px/1 var(--font-display); text-transform: uppercase; } .hm-none p { font-size: 20px; color: var(--soft); }
+
+/* ---------- a moment's picture: the small one, the sharp one over it, the video over both ---------- */
+.shot, .gl-pic, .hm-pick i { overflow: hidden; } .shot, .gl-pic { --shade: linear-gradient(rgba(16,14,18,.35) 0 0); background: var(--mc, #57505f); } :is(.shot, .gl-pic, .hm-pick i) > u { --sa: 1.7778; position: absolute; left: 50%; top: 50%; width: max(100cqw, 100cqh * var(--sa)); aspect-ratio: var(--sa); translate: -50% -50%; } :is(.shot, .gl-pic, .hm-pick i, .pk-go i, .hm-card .pic) > :is(canvas, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } :is(.shot, .gl-pic, .hm-card .pic) > video:not(.on) { opacity: 0; }
+.btn:is(.sv, .keep-btn) svg { flex: none; width: 17px; height: 17px; margin-left: -3px; fill-opacity: 0; stroke: currentColor; stroke-width: 1.7; } .btn:is(.sv, .keep-btn)[aria-pressed=true] svg { fill-opacity: 1; } .nl .sv { justify-content: center; } .nl .sv[aria-pressed=true] { background: var(--white); border-color: var(--white); color: var(--ink); }
+
+/* ---------- its video goes soon: a red frame that slowly breathes, and a flag; the way out (Keep, Save) is there without the mouse ---------- */
+.goes { display: none; position: absolute; z-index: 1; left: 0; top: 34px; align-items: center; gap: 7px; height: 32px; padding: 0 21px 0 13px; background: var(--fin); clip-path: var(--flag); font: italic 800 20px/1 var(--font-display); text-transform: uppercase; color: #fff; white-space: nowrap; } .goes svg { flex: none; width: 16px; height: 16px; } .going .goes { display: flex; }
+.going:is(.gl, .hs-tile, .fr)::before { content: ""; position: absolute; inset: 0; z-index: 3; border: 4px solid var(--fin-2); border-radius: 9px; pointer-events: none; animation: goes 2.8s ease-in-out infinite; } @keyframes goes { 50% { opacity: .3; } } .unseen .going::before { animation: none; }
+.hm-hero .going::before { border-radius: inherit; } .hm-hero .goes { top: 70px; height: 40px; font-size: 25px; } .hm-pick .goes { left: auto; right: 0; top: 0; padding: 0 12px 0 20px; clip-path: var(--flag-left); }
+.gl.going .keep:not(.on) { display: flex; border-color: #fff; } .gl.going .gl-size { display: none; } .nl .hs-tile.going .sv, .nl .gw:has(> .gl.going) .hs-tile .sv { opacity: 1; } /* on Games the game has the flag, its highlights only the button */ .hs-clip > em:empty + .goes { top: 0; }
+@media (prefers-reduced-motion: reduce) { .going::before { animation: none !important; } }
+
+/* ---------- Games: by night, a card each ---------- */
+.nl .gl-page { max-width: none; padding: 16px 28px 36px; } #dash-games section { margin-top: 22px; } #dash-games section + section { margin-top: 32px; }
+.nl .gl-night { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; margin: 0 0 12px; font: 500 18px/1.2 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--soft); } .gl-night b { font: italic 800 34px/1 var(--font-display); text-transform: uppercase; color: #fff; } .gl-night .up { color: var(--gold); font-weight: 700; }
+.nl .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(286px, 14vw), 1fr)); gap: 14px; }
+.nl .gl { position: relative; display: block; min-height: 0; padding: 0; border: 0; border-radius: 9px; overflow: hidden; background: var(--panel); cursor: pointer; } .nl .gl:hover { background: var(--panel-2); } .nl .gl:focus-visible { outline: 0; }
+.gl-pic { position: relative; display: block; aspect-ratio: 16 / 8.4; overflow: hidden; }
+.gl .gm-res { position: absolute; left: 0; top: 0; z-index: 1; height: 34px; min-width: 0; padding: 0 22px 0 14px; clip-path: var(--flag); } .gl > em { position: absolute; right: 10px; top: 9px; z-index: 1; padding: 4px 9px; border-radius: 5px; background: rgba(14,12,16,.82); font: 700 15px/1.1 var(--font-body); }
+.gl > strong { position: absolute; z-index: 1; left: 0; right: 0; top: 0; aspect-ratio: 16 / 8.4; display: flex; align-items: flex-end; gap: 7px; padding: 0 14px 10px; background: linear-gradient(transparent 55%, rgba(14,12,16,.92)); font: italic 800 25px/1 var(--font-display); text-transform: uppercase; color: var(--gold); pointer-events: none; } .gl > strong .star { width: 21px; height: 21px; }
+.gl .gm-map { height: 42px; padding: 0 14px; clip-path: none; } .nl .gl .gm-map .mapname { font-size: 29px; }
+.gl-n { display: flex; gap: 18px; min-height: 33px; padding: 9px 14px 0; font-size: 16.5px; color: var(--soft); white-space: nowrap; } .gl-n [data-readnow] { margin: -4px -4px -2px auto; } .gl-n b { font-size: 20px; line-height: 24px; color: #fff; }
+.gl-foot { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 14px 6px; font-size: 16px; color: var(--soft); white-space: nowrap; } .gl-when { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; } .gl-when b { margin-left: 8px; font-weight: 700; } .gl-when .up { color: var(--gold); }
+.vid-tag { font-style: normal; } .gl-size .vid-tag:not(.on) { display: none; } .vid-tag.on { font-weight: 700; color: #fff; } 
+/* Keep takes the place of its video's size; Delete is far from it, in the picture's corner. */
+.keep { flex: none; display: flex; align-items: center; gap: 6px; height: 30px; margin: 0 -6px -2px 0; padding: 0 13px 0 9px; border: 1px solid #8b8694; border-radius: 7px; background: none; color: #fff; font: 700 17px/1 var(--font-body); cursor: pointer; } .keep svg { width: 17px; height: 17px; fill-opacity: 0; stroke: currentColor; stroke-width: 1.7; } .keep.on { background: var(--white); border-color: var(--white); color: var(--ink); } .keep.on svg { fill-opacity: 1; }
+.gl .del { position: absolute; z-index: 2; right: 8px; top: 7px; width: 32px; height: 30px; padding: 0; border: 0; border-radius: 5px; background: rgba(14,12,16,.82); color: #fff; font: 700 15px/1 var(--font-body); cursor: pointer; } .gl:is(:hover, :focus-within) > em { right: 48px; }
+.gl:not(:hover, :focus-within, .going) .keep:not(.on), .gl:not(:hover, :focus-within) .del, .gl:is(:hover, :focus-within) .gl-size:has(+ .keep), .gl-size:has(+ .keep.on) { display: none; }
+.gl > small { display: block; margin: -4px 14px 9px; font-size: 14.5px; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#dash-storage { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 16px; color: var(--soft); } #dash-storage .meter { width: 180px; margin: 0; } .nl #dash-storage .st-line { margin: 0; font-size: 16px; color: var(--soft); } .nl #dash-storage .st-line.warn { flex-basis: 100%; color: #fff; }
+
+/* ---------- the games that wait to be read, at the bottom of the window ---------- */
+#queue { flex: none; display: flex; align-items: center; gap: 14px; height: 44px; padding-right: 20px; background: var(--face); font-size: 16px; white-space: nowrap; overflow: hidden; }
+.q-tag { align-self: stretch; display: grid; place-items: center; padding: 0 30px 0 20px; background: var(--low); clip-path: var(--flag); font: italic 800 19px/1 var(--font-display); text-transform: uppercase; }
+#queue a:hover b, #queue .more:hover { text-decoration: underline; text-underline-offset: 3px; } #queue :is(a span, .then, .more) { color: var(--soft); } .q-bar { width: 180px; height: 6px; background: #37323e; } .q-bar i { display: block; height: 100%; background: var(--white); transition: width .3s; } #queue .pct { font-weight: 700; } #queue .then { margin-left: 14px; }
+
+/* ---------- what the recorder is doing, from the top bar ---------- */
+.nl .pill { cursor: pointer; align-self: stretch; padding-right: 14px; } .nl .pill .st-badge { position: static; min-width: 19px; height: 19px; border-radius: 10px; font: 700 14px/19px var(--font-body); } .pill-warn .dot { background: #e0a43a; }
+.st-panel { position: absolute; z-index: 90; top: 52px; left: 223px; width: 400px; max-height: calc(100vh - 70px); overflow: auto; padding: 20px 22px; background: var(--panel-2); border-radius: 0 0 10px 10px; box-shadow: 0 18px 40px rgba(0,0,0,.5); font-size: 16px; } .st-panel[hidden] { display: none; }
+.nl .st-panel h2 { margin: 0; text-transform: uppercase; } .st-panel p { margin: 4px 0 0; color: var(--soft); }
+.st-ok { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 16px 0 0; padding: 0; list-style: none; font-size: 15px; color: var(--soft); } .st-ok li::before { content: ""; display: block; height: 6px; margin-bottom: 5px; background: #48424f; } .st-ok li.on { color: #fff; } .st-ok li.on::before { background: var(--white); } .st-ok li.on:last-child::before { background: var(--fin-2); } .st-ok li.bad::before { background: #e0a43a; }
+.st-live { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line-2); } .st-live .live-btns { margin-top: 10px; } .st-panel .st-warns { display: grid; gap: 9px; max-height: none; overflow: visible; font-size: 15px; line-height: 1.4; } .nl .st-panel .kv { margin-top: 16px; font-size: 15px; }
+
+/* A low window: the numbers on the card need the room more than its head. */
+@media (max-height: 839px) { .nl .hm-you h1 { padding: 9px 18px 8px; } .hm-rank { padding: 4px 18px; } .hm-rank img { width: 48px; height: 48px; } .hm-rank b { font-size: 31px; } .hm-you .scope { padding-top: 7px; } }
+/* The card's rows go by the height they get: a low window, or one with a message above the card. */
+@container (max-height: 78px) { .cd-s span { margin-top: 0; font-size: 15px; line-height: .9; } .cd-s b { margin-top: 1px; font-size: 24px; line-height: .9; } .cd-s em { padding-bottom: 2px; font-size: 14px; } .cd-s em i { font-size: 11px; } .cd-s em small, .cd-s em.say { font-size: 14px; } .cd-s svg { top: 45px; height: calc(100% - 51px); } .cd-s:has(em.say) svg { display: none; } }
+/* Hardly any: what it did stands beside the number, and the line goes. */
+@container (max-height: 50px) { .cd-s em.say { grid-area: 2 / 2; align-self: end; } .cd-s svg { display: none; } }
+@media (min-height: 940px) { .cd-s { padding: 7px 18px 12px; } .cd-s b { margin-top: 4px; font-size: 38px; } .cd-s em:not(.say) { padding-bottom: 5px; font-size: 21px; } .cd-s em i { font-size: 15px; } .cd-s em.say { margin-top: 5px; } .cd-s svg { top: 82px; height: calc(100% - 98px); } .cd-s u { grid-area: 3 / 1 / 4 / 3; align-self: end; margin: 0 0 8px; } .cd-s:has(em.say) svg { top: 106px; height: calc(100% - 122px); } }
+@media (max-width: 1279px), (max-height: 739px) {
+  .hm { padding: 18px; grid-template: "you t t" 36px "you hero pick" minmax(min-content, 1fr) "last games games" 182px / 222px minmax(0, 1fr) 196px; column-gap: 8px; } .nl .hm :is(h1, h2) { font-size: 27px; } .nl .hm .hm-t, .hm-hero, .hm-games { margin-left: 16px; }
+  .hm-hero .fr::after { inset: 0; } .light::before { width: 660px; } .hm-hero .goes { top: 60px; height: 32px; font-size: 20px; }
+  .nl .hm .hm-hero h1 { font-size: 30px; } .hm-hero .say { left: 16px; top: 14px; bottom: 14px; } .hm-hero p { font-size: 16px; margin: 4px 0 9px; } .nl .hm-hero .go { height: 38px; padding: 0 18px; font-size: 20px; } .hm-pick { gap: 7px; } .hm-pick span { font-size: 18px; padding: 18px 8px 9px 17px; gap: 7px; } .hm-pick b { font-size: 25px; } .hm-pick b.hm-gold { height: 25px; font-size: 21px; } .hm-pick .hm-gold .star { width: 14px; height: 14px; }
+  .hm-you { padding: 5px; border-radius: 14px; } .nl .hm-you h1 { padding: 9px 13px 8px; } .hm-rank { padding: 4px 13px; gap: 10px; } .hm-rank img { width: 44px; height: 44px; } .hm-rank b { font-size: 27px; } .cd-s { flex-basis: 51px; padding-inline: 13px; } .cd-s + .cd-s { flex-basis: 52px; } .hm-you .scope { padding: 6px 13px 0; font-size: 15px; }
+  :is(.hm-last, .hm-games) { padding-top: 12px; } .nl .hm :is(.hm-last, .hm-games) h2 { height: 26px; margin-bottom: 4px; font-size: 22px; } .nl .hm-games h2 .btn { height: 26px; } .hm-day h3 { font-size: 15px; margin-bottom: 2px; } .hm-card { width: 172px; } .hm-card .gm-map { height: 30px; padding: 0 10px; } .nl .hm-card .gm-map .mapname { font-size: 20px; } .hm-card small { padding: 4px 10px 5px; font-size: 15px; }
+  .hm-last .gm-map { height: 36px; } .nl .hm-last .hm-card .gm-map .mapname { font-size: 27px; } .hm-last .gm-res { height: 32px; font-size: 22px; } .hm-last p { font-size: 16px; padding: 5px 10px 7px; gap: 14px; } .hm-card.live { padding: 12px; font-size: 15.5px; } .hm-card.live > b { font-size: 26px; } .nl .hm-card .live-btns .btn { height: 30px; font-size: 15px; }
+}
+.nl .reading-tag { font-style: normal; color: var(--soft); }
+body:has(#queue) .toast { bottom: 60px; }
+/* The video makes room for that bar, so the timeline under it stays whole. The highlight player lies over the bar. */
+body:has(#queue) { --queued: 44px; }
+
+/* ---------- Highlights: every clip, and one large ---------- */
+/* The banner on top. --k is one of the 470 parts its picture is high, and the page is at
+   least 1490 of them wide; what is black in the game's own cuts melts into the page
+   (screen). The picture goes from behind the words, where it fades, to the right edge,
+   however wide the window is. --x is where it starts, and the place at --face of its
+   height (your team's heads, the crosshair) stays --at parts from the top. --tall is the
+   video's own height to its width. */
+.bn { --k: min(100vw / 1490, 58vh / 470, 1.5px); container-type: inline-size; position: relative; height: calc(456 * var(--k)); margin: -20px -28px 14px; } .bn[hidden] { display: none; }
+.bn-pic { position: absolute; top: 0; left: 0; right: 0; height: calc(470 * var(--k)); overflow: hidden; pointer-events: none; }
+.bn-l, .bn-f { position: absolute; inset: 0; opacity: 0; } .bn-f { z-index: 1; background: #fff; }
+.bn :is(.bn-l, .bn-f) { --side: transparent calc(302 * var(--k)), #0005 calc(432 * var(--k)), #000 calc(685 * var(--k)); --foot: #000 76%, #0009 86%, transparent 96%; -webkit-mask: linear-gradient(90deg, var(--side)), linear-gradient(var(--foot)); -webkit-mask-composite: source-in; mask-composite: intersect; }
+/* The game writes your team's name, walking out and as the winners, at .785 to .885 of the picture's height, and a Heavy
+   who stands or jumps has his head as high as .085. All of that is in the banner, in every
+   window: the picture is only so large (--fit) that it is. In the tunnel after it there's
+   no name, and it's as wide as the clips again. */
+.bn .bn-l:is(.team, .won) { --wide: max(100cqw - 310 * var(--k), 480 * var(--k) / var(--tall, .5625)); --fit: min(var(--wide), 556 * var(--k) / var(--tall, .5625)); --start: calc(100cqw + 10 * var(--k) - var(--fit)); }
+.bn .bn-l:is(.team, .won.run) { --side: transparent var(--start), #0004 calc(var(--start) + .11 * var(--fit)), #000 calc(var(--start) + .27 * var(--fit)); --foot: #000 calc(436 * var(--k)), #0006 calc(455 * var(--k)), transparent calc(470 * var(--k)); }
+/* While the doors are shut the winners' own red is as wide as it was over the last clip. */
+.bn .bn-l.won:not(.run) { background: var(--red, #c10a3e); }
+.bn .bn-l.team.run { --fit: var(--wide); }
+.bn .bn-l { mix-blend-mode: screen; } .bn .bn-l > * { --x: 300; --face: .5; --at: 187; --w: max(100cqw - (var(--x) - 10) * var(--k), 480 * var(--k) / var(--tall, .5625)); --h: calc(var(--w) * var(--tall, .5625)); position: absolute; left: calc((100cqw + (var(--x) + 10) * var(--k) - var(--w)) / 2); top: clamp(470 * var(--k) - var(--h), var(--at) * var(--k) - var(--face) * var(--h), 0px); width: var(--w); height: var(--h); object-fit: cover; }
+.bn .bn-l:is(.team, .soft) > * { --x: 320; --face: .45; --at: 135; } .bn .bn-l:is(.team, .won) > * { --w: var(--fit); --face: .085; --at: 0; left: var(--start); } .bn .bn-l.team.run > * { --face: .35; --at: 174; } .bn .bn-l.soft > * { overflow: hidden; filter: blur(14px); } .bn .bn-l.soft u { position: absolute; inset: 0; }
+.bn-say { position: absolute; z-index: 2; left: 28px; bottom: calc(36 * var(--k)); width: min(640 * var(--k), 60%); display: flex; flex-direction: column; align-items: flex-start; } .bn-say em { font: 700 17px/1.2 var(--font-body); color: var(--gold); } .bn-say b { margin: 3px 0 5px; font: italic 800 clamp(42px, calc(64 * var(--k)), 80px)/.98 var(--font-display); text-transform: uppercase; text-wrap: balance; text-shadow: 0 2px 18px rgba(0,0,0,.8); } .bn-say small { font-size: 17.5px; line-height: 1.35; color: #d9d5de; text-shadow: 0 1px 8px #000; } .nl .bn-say .go { height: 42px; margin-top: 15px; padding: 0 22px; font: italic 800 23px/1 var(--font-display); text-transform: uppercase; } .bn-say .go svg { width: 17px; } .bn-say .go[hidden] { display: none; }
+.nl .hs-page { max-width: none; padding: 20px 28px 40px; } .hs-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; } .nl .hs-bar .fb-tabs { margin: 0; } .hs-beta { flex: 1 1 260px; display: flex; align-items: center; gap: 10px; margin: 0; color: var(--soft); font-size: 16px; line-height: 1.25; } .hs-beta b { padding: 3px 8px; border: 1px solid currentColor; border-radius: 5px; font-size: 14px; line-height: 1; } .nl .hs-bar .fb-tabs button { height: 42px; font-size: 30px; }
+.hs-time { display: flex; padding: 2px; border: 1px solid var(--edge); border-radius: 7px; background: var(--well); } .hs-time button { height: 32px; padding: 0 16px; border: 0; border-radius: 5px; background: none; color: var(--soft); font: 700 17px/1 var(--font-body); cursor: pointer; } .hs-time button[aria-pressed=true] { background: var(--white); color: var(--ink); } .hs-time button:focus-visible { outline-offset: -3px; }
+.hs-bar { margin-bottom: 18px; } .hs-order { display: flex; align-items: center; gap: 12px; } .hs-order > span { font-size: 16.5px; color: var(--soft); }
+:is(#hs-filter, .hs-kinds button), .nl .hs-order select { width: auto; height: 38px; padding: 0 10px; border: 1px solid #57505f; border-radius: 7px; background: none; color: #fff; font: 600 16.5px/1 var(--font-body); cursor: pointer; } :is(#hs-filter, .hs-kinds button)[aria-pressed=true], .nl #hs-pop select.on { background-color: var(--white); border-color: var(--white); color: var(--ink); } .hs-order option { background: #1c1920; color: #fff; }
+/* All that narrows the list down is in one menu, and its button says what is picked. */
+#hs-filter { display: inline-flex; align-items: center; justify-content: space-between; gap: 9px; min-width: 128px; padding: 0 12px 0 14px; } .hs-at { anchor-name: --hs-filter; /* not the button: that gets larger and smaller, and its menu went along */ } #hs-filter b { max-width: 210px; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #hs-filter svg { flex: none; }
+#hs-pop { position: fixed; position-anchor: --hs-filter; inset: calc(anchor(bottom) + 8px) auto auto anchor(left); width: 300px; margin: 0; padding: 14px 16px; border: 1px solid var(--edge); border-radius: 9px; background: var(--panel-2); color: #fff; box-shadow: 0 16px 40px rgba(0,0,0,.55); font-size: 17px; }
+#hs-pop:popover-open { animation: fr-pop var(--dur-fast) var(--ease-out); transform-origin: 0 0; } .hs-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; } .hs-kinds button { height: 34px; padding: 0 6px; } .hs-kinds button:first-child { grid-column: 1 / -1; }
+#hs-pop label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; border-top: 1px solid var(--line-2); } .nl #hs-pop select { width: 190px; height: 34px; text-overflow: ellipsis; }
+:is(#hs-pop, .cl-row) .se-sw { appearance: none; flex: none; position: relative; width: 52px; height: 30px; margin: 0; border-radius: 99px; background: #544e5e; cursor: pointer; transition: background-color .15s; } :is(#hs-pop, .cl-row) .se-sw:checked { background: var(--white); } :is(#hs-pop, .cl-row) .se-sw:checked::after { transform: translateX(22px); background: #1a1406; }
+.hs-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(290px, 14vw), 1fr)); gap: 14px; } .hs-tile { position: relative; } .nl .hs-tile .sv { position: absolute; top: 12px; right: 12px; opacity: 0; } .nl .hs-tile .sv[aria-pressed=false] { background: rgba(20,17,24,.86); border-color: #8b8694; } .nl .hs-tile:is(:hover, :focus-within) .sv, .nl .hs-tile .sv[aria-pressed=true] { opacity: 1; }
+.hs-clip { position: relative; width: 100%; display: block; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: #000; color: #fff; text-align: left; cursor: pointer; } .hs-clip > .shot { position: relative; display: block; aspect-ratio: 16 / 9; } .hs-clip > .shot::after { content: ""; position: absolute; inset: 45% 0 0; z-index: 1; background: linear-gradient(transparent, rgba(14,12,16,.92)); }
+/* The number, and beside it the win in the yellow of the game cards. */
+.hs-clip > em { position: absolute; z-index: 2; left: 0; top: 0; display: flex; align-items: flex-start; font: italic 800 23px/1 var(--font-display); } .hs-clip em > :is(u, s) { display: grid; place-items: center; text-decoration: none; }
+.hs-clip em u { min-width: 46px; height: 36px; padding: 0 16px 0 10px; background: var(--mc, #57505f); clip-path: var(--flag); text-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.hs-clip em .g { display: flex; align-items: center; gap: 5px; min-width: 0; background: var(--gold); color: var(--ink); text-shadow: none; } .hs-clip em .star { width: .8em; height: .8em; }
+.hs-clip.gold::before { content: ""; position: absolute; inset: 0; z-index: 3; border: 3px solid var(--gold); border-radius: 10px; pointer-events: none; }
+.hs-clip em s { height: 28px; padding: 0 17px 0 9px; background: var(--gold); color: var(--ink); clip-path: var(--flag); font-size: 18px; text-transform: uppercase; } .hs-clip em u + s { margin-left: -7.6px; padding: 0 17px 0 16px; clip-path: polygon(9.6px 0, 100% 0, calc(100% - 1071.8px) 4000px, calc(9.6px - 1071.8px) 4000px); }
+/* It plays in its place: only its number and its tags stay on it. */
+.cd-v { isolation: isolate; position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity .15s; } .cd-v.in { opacity: 1; } :is(.cd-v, .rl) video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hs-clip > span { transition: opacity .2s; } .hs-tile.plays .hs-clip > span { opacity: 0; }
+.hs-clip > span { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 0 16px 13px; border-bottom: 5px solid var(--mc, #57505f); } .hs-clip b { display: flex; align-items: center; gap: 8px; font: italic 800 clamp(23px, 1.2vw, 27px)/1 var(--font-display); text-transform: uppercase; } .hs-clip small { display: block; margin-top: 5px; font-size: 16px; color: #d9d5de; } .hs-clip small i { font-style: normal; white-space: nowrap; }
+.nl .hs-more { margin: 20px auto 0; display: flex; } .hs-none { font-size: 19px; color: var(--soft); } .nl .hs-h { margin: 36px 0 14px; font: italic 800 34px/1 var(--font-display); text-transform: uppercase; } .hs-h small { margin-left: 10px; font: 500 16.5px/1 var(--font-body); text-transform: none; color: var(--soft); } .hs-bar[hidden] { display: none; } .nl .hs-kept .gl > em { display: none; } /* they stand right under it, and its sign and X are there */
+/* A saved game as a card, with the tag of the other saved ones: they move together. */
+.hs-game { position: relative; }
+/* On Saved: the bookmark says it is, the X takes it off. The same on a highlight, a montage and a game, and the X as on the cards of Games. */
+.hs-mark { position: absolute; z-index: 3; top: 12px; right: 52px; display: grid; place-items: center; width: 30px; height: 34px; color: #fff; filter: drop-shadow(0 1px 3px rgba(0,0,0,.75)); pointer-events: none; } .hs-mark svg { width: 30px; height: 30px; }
+.hs-x { position: absolute; z-index: 3; top: 12px; right: 12px; width: 36px; height: 34px; padding: 0; border: 0; border-radius: 6px; background: rgba(14,12,16,.82); color: #fff; font: 700 17px/1 var(--font-body); cursor: pointer; }
+.hs-soon { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; padding: 10px 14px 10px 10px; border-radius: 9px; background: var(--panel); } .hs-soon .shot { position: relative; flex: none; width: 128px; height: 72px; border-radius: 6px; overflow: hidden; } .hs-soon div { flex: 1; min-width: 0; padding: 0 6px; } .hs-soon b { font: italic 800 24px/1 var(--font-display); text-transform: uppercase; } .hs-soon p { margin: 5px 0 0; font-size: 17px; color: var(--soft); text-wrap: pretty; } .nl .hs-soon .btn { height: 36px; flex: none; }
+.nav a.wants { position: relative; } .nav a.wants:not(.active)::after { content: ""; position: absolute; top: 13px; right: 15px; width: 8px; height: 8px; border-radius: 50%; background: var(--fin); }
+.nl .hs-name { width: 100%; height: auto; margin-left: -9px; padding: 1px 8px; border: 1px solid transparent; border-radius: 6px; background: none; color: #fff; font: italic 800 34px/1.05 var(--font-display); text-transform: uppercase; } .nl .hs-name:hover { border-color: #57505f; } .nl .hs-name:focus { border-color: #fff; background: #1c1920; outline: 0; }
+.hl-pic { position: relative; aspect-ratio: var(--va, 16 / 9); background: #000; border-radius: 10px; overflow: hidden; }
+.bn-d { position: absolute; z-index: 1; overflow: hidden; } .bn-d u { position: absolute; left: 0; top: 0; width: 160%; height: 100%; transform-origin: 0 0; background: linear-gradient(90deg, var(--red) calc(100% - var(--soft)), transparent); } .bn-k { position: absolute; inset: 0; z-index: 1; opacity: 0; background: #000; }
+.rl { isolation: isolate; position: absolute; inset: 0; background: #000; cursor: pointer; }
+/* All of the picture, also where the place for it has another shape. */
+.rl video { object-fit: contain; }
+.hl-c { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 8px; padding: 34px 14px 10px; background: linear-gradient(transparent, rgba(0,0,0,.78)); transition: opacity .2s; } .hl-c[hidden] { display: none; } .hl-pic:not(:hover, .still) .hl-c { opacity: 0; }
+.hl-bar { flex: 1; height: 22px; cursor: pointer; touch-action: none; background: linear-gradient(rgba(255,255,255,.32) 0 0) center / 100% 5px no-repeat; } .hl-bar i { display: block; width: 0; height: 100%; background: linear-gradient(#fff 0 0) left center / 100% 5px no-repeat; }
+.hl-pic:fullscreen { border-radius: 0; box-shadow: none; aspect-ratio: auto; background: #000; } .hl-pic:fullscreen .hl-c { padding: 60px 28px 18px; }
+
+/* ---------- Replay: video and feed on top, the timeline across the page ---------- */
+.nl .replay { --bar: 48px; grid-template: "pic side" auto "bar side" auto "hud hud" auto "board board" auto / min(calc(100% - var(--list, 320px)), calc(var(--vh) * var(--va, 1.7778))) minmax(0, 1fr); gap: 0 18px; align-items: start; }
+.nl main:not(:fullscreen) .stage { display: contents; } .nl .pwrap { grid-area: pic; } .nl main:not(:fullscreen) #hud { display: contents; } main:not(:fullscreen) #hud > :is(.reel, #h-line) { grid-area: hud; min-width: 0; margin-top: 7px; } .nl .player { flex: 1; min-width: 0; border: 0; } .nl #hud { position: relative; margin: 0; min-width: 0; } .nl #board { grid-area: board; margin-top: 26px; min-width: 0; }
+.nl .side.panel { grid-area: side; position: static; height: 0; min-height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: none; } .nl .fb-head { margin-bottom: 10px; }
+
+.nl .side .events { flex: 1; min-height: 0; margin: 8px 0 0; border: 0; } .nl .events .ev { grid-template-columns: 44px 26px 1fr auto; padding: 7px 6px; border: 0; border-radius: 6px; } .nl .ev:hover, .nl .ev.pointed { background: var(--panel); } .nl .events .now-ind { border-radius: 6px; } .nl .ev .t { color: var(--soft); opacity: 1; } .nl .ev .what small { display: inline; margin-left: 6px; } .nl .ev .acts { position: absolute; right: 4px; top: 0; bottom: 0; align-items: center; background: var(--panel); } .nl .ev:not(:hover, :focus-within) .acts { opacity: 0; }
+.nl .events .ev-round { background: var(--window); border: 0; padding: 8px 6px 6px; font: italic 800 19px/1 var(--font-display); color: #fff; }
+/* Without a video: only what works, the timeline and the feed to read. */
+.no-film :is(#b-prev, #b-play, #b-next, #time, .menu-wrap:has(#b-add), .vol, .menu-wrap:has(#speed), #b-fs) { display: none; } .no-film :is(.ev, .rl-view, #recap button) { cursor: default; } .no-film :is(.rl-head, .rl-ghost) { display: none; }
+.nl .controls { height: var(--bar); margin: 0; } .nl #filters { min-width: 0; margin: 0 0 0 4px; gap: 5px; flex-wrap: nowrap; overflow: hidden; } .nl #filters > * { flex: none; white-space: nowrap; } .nl #filters .fl-lab { flex: 0 1 auto; margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--soft); } .nl #filters .fchip { padding: 4px 9px 4px 11px; border: 0; border-radius: 5px; background: var(--white); color: var(--ink); } .nl #filters .fchip span { font-size: 12px; opacity: .7; } .nl #filters .fclear { padding-inline: 5px; } .nl #filters :is(.fchip, .fclear) { font: 700 15px/1.2 var(--font-body); text-transform: none; }
+.rl-film, .rl-hand { position: absolute; inset: 0; z-index: 1; opacity: 0; pointer-events: none; } .rl-hand { width: 100%; height: 100%; object-fit: contain; } :is(.rl-film, .rl-hand).on { opacity: 1; }
+.reel { position: relative; display: grid; grid-template-columns: 86px minmax(0, 1fr); user-select: none; font-family: var(--font-body); }
+.rl-side { position: relative; height: var(--h); } .rl-side span { position: absolute; left: 0; font: 500 15.5px/24px var(--font-body); color: var(--soft); white-space: nowrap; }
+.rl-side .up { top: var(--up); } .rl-side .down { top: var(--dn); } .rl-side .cash { top: calc(var(--cash) - 3px); }
+.rl-view { position: relative; height: var(--h); cursor: pointer; touch-action: none; } .rl-view > canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .rl-marks { position: absolute; inset: 0; overflow: hidden; }
+.rl-k { position: absolute; left: 0; top: 0; will-change: transform; } .rl-k.off { opacity: 0; pointer-events: none; } .rl-k.more { transition: opacity .2s; }
+.rl-k svg { display: block; width: 26px; height: 24px; margin-left: -13px; paint-order: stroke; stroke: var(--bg); stroke-width: 2.5px; } .rl-k.up { top: var(--up); } .rl-k.dn { top: var(--dn); } .rl-k.main { z-index: 2; } .rl-k.mate svg { width: 15px; height: 14px; margin-left: -7px; } .rl-k.mate.up { padding-top: 10px; }
+.rl-k.cash { top: var(--cash); } .rl-k.cash b { display: block; transform: translateX(-50%); font: italic 800 17px/18px var(--font-display); text-transform: uppercase; }
+.rl-k.gold { top: var(--tr); height: var(--th); background: color-mix(in srgb, var(--gold) 38%, transparent); box-shadow: inset 0 0 0 2.5px var(--gold); }
+.rl-k.gold b { position: absolute; height: 50%; display: flex; align-items: center; font: italic 800 19px/1 var(--font-display); text-transform: uppercase; color: var(--gold); white-space: nowrap; text-shadow: 0 0 5px #000, 0 0 5px #000, 0 1px 2px #000; }
+.rl-k.gold.in b { top: 0; height: 22px; padding: 0 9px; background: var(--gold); color: var(--ink); text-shadow: none; }
+.rl-k.gold.mute b { visibility: hidden; } .rl-k.gold br { display: none; } .rl-k.gold.two br { display: inline; } .rl-k.gold.two b { height: 100%; line-height: calc(var(--th) / 2); } .rl-k.gold.two.left b { text-align: right; }
+.rl-k.doubt { opacity: .4; } .rl-k.faint { opacity: .2; } .rl-k.faint.off { opacity: 0; } .rl-k.lit { z-index: 5; } .rl-k.lit svg, .rl-k.lit.cash b { filter: brightness(1.35); scale: 1.25; } .rl-k.gold.lit { background: color-mix(in srgb, var(--gold) 60%, transparent); }
+.reel.small .rl-k svg { width: 21px; height: 20px; margin-left: -10px; } .reel.small .rl-k.mate svg { width: 13px; height: 12px; margin-left: -6px; } .reel.small .rl-k.gold b { font-size: 16px; } .reel.small .rl-k.cash b { font-size: 15px; }
+.rl-head { position: absolute; left: -1.5px; top: 18px; bottom: 18px; width: 3px; background: #fff; pointer-events: none; z-index: 6; } .rl-head i { position: absolute; left: -6px; top: -3px; width: 15px; height: 12px; background: #fff; clip-path: polygon(0 0, 100% 0, 100% 45%, 50% 100%, 0 45%); }
+.rl-ghost { position: absolute; left: 0; top: 18px; bottom: 18px; min-width: 1.5px; background: rgba(255,255,255,.55); pointer-events: none; z-index: 5; } .rl-ghost[style*=width] { background: rgba(255,255,255,.2); }
+.rl-tip { position: absolute; left: 0; bottom: calc(100% - 14px); z-index: 9; padding: 4px; border-radius: 7px; background: var(--white); color: var(--ink); pointer-events: none; font-size: 16px; line-height: 1.25; text-align: center; } .rl-tip canvas { width: 176px; height: 99px; margin: 0 auto 3px; border-radius: 4px; } .rl-tip canvas:not([hidden]) { display: block; } .rl-tip span { display: block; max-width: 420px; padding: 0 6px 1px; font-weight: 700; text-wrap: balance; }
+/* The bar to move along it with, and the clip's and the playhead's place in all of it. */
+.rl-side { grid-area: 1 / 1; } .rl-view { grid-area: 1 / 2; } .rl-foot { grid-area: 2 / 2; display: flex; align-items: center; gap: 14px; min-width: 0; height: 34px; margin-left: 8px; } .rl-tools { flex: none; display: flex; align-items: center; gap: 2px; max-width: 100%; } .clipping .rl-tools { visibility: hidden; }
+.rl-over { position: relative; flex: 1 1 0; min-width: 0; height: 14px; opacity: 0; pointer-events: none; cursor: pointer; background: #37323e; border-radius: 7px; transition: opacity .2s; } .rl-over.on { opacity: 1; pointer-events: auto; } .rl-over > * { position: absolute; top: 0; height: 100%; } .rl-over::before { content: ""; position: absolute; inset: -5px 0; }
+.rl-over i { min-width: 30px; border-radius: 7px; background: #857e90; cursor: grab; } .rl-over i:hover { background: #a09aab; } .rl-over.held, .rl-over.held i { cursor: grabbing; } .rl-over.held i { background: #bdb7c6; } .rl-over u { top: 3px; height: 8px; min-width: 6px; border-radius: 3px; background: #fff; pointer-events: none; } .rl-over b { width: 2px; margin-left: -1px; background: #fff; pointer-events: none; }
+/* Plus and minus stand in the corner of the timeline itself, what it shows is picked right under the names: one place for each (the owner, 1 January). */
+.rl-zoom { position: absolute; z-index: 9; left: 0; top: -1px; display: flex; align-items: center; gap: 3px; } .rl-zoom button { display: grid; place-items: center; width: 24px; height: 22px; padding: 0; border: 0; border-radius: 5px; background: #37323e; color: #fff; cursor: pointer; } .rl-zoom svg { width: 19px; height: 19px; } .rl-zoom button:disabled { opacity: .4; cursor: default; }
+.rl-view.pan { cursor: grabbing; } .rl-say { position: absolute; left: 50%; top: var(--tr); z-index: 9; translate: -50% calc(-50% + var(--th) / 2); padding: 6px 14px; border-radius: 7px; background: var(--white); color: var(--ink); font-weight: 700; font-size: 16px; white-space: nowrap; pointer-events: none; }
+.rl-back { position: absolute; z-index: 8; top: calc(var(--tr) + var(--th) / 2); translate: 0 -50%; height: 32px; padding: 0 13px; border: 0; border-radius: 6px; background: #fff; color: var(--ink); font: 700 16px/1 var(--font-body); cursor: pointer; box-shadow: 0 2px 12px rgba(0,0,0,.55); } .rl-back.l { left: 0; } .rl-back.r { right: 0; }
+.rl-x { position: absolute; left: 6px; top: -9px; width: 19px; height: 19px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: var(--ink); font: 700 17px/18px var(--font-body); cursor: pointer; opacity: 0; } .rl-x::before { content: ""; position: absolute; inset: -5px; } .rl-k:has(.rl-x) { z-index: 6; } .rl-k:hover .rl-x, .rl-x:focus-visible { opacity: 1; }
+/* The clip, right on it: what isn't in it goes darker. */
+.rl-dim { position: absolute; top: 20px; bottom: 0; z-index: 3; background: var(--window); opacity: .62; pointer-events: none; } .rl-dim.a { left: 0; } .rl-dim.b { right: 0; }
+.rl-sel > * { display: none; } .rl-view .rl-sel > :not([hidden]) { display: block; pointer-events: auto; }
+.rl-grip { position: absolute; left: -15px; right: -15px; top: -14px; height: 17px; border-radius: 7px 7px 0 0; background: #fff; cursor: grab; } .rl-grip::before { content: ""; position: absolute; left: 50%; top: 4px; width: 38px; max-width: 80%; height: 9px; translate: -50%; background: radial-gradient(circle, #5d5667 1.6px, transparent 2px) 0 0 / 6.33px 4.5px; } .rl-grip::after { content: ""; position: absolute; inset: -7px 0 0; } .rl-grip:hover, .rl-h:hover, .drag .rl-grip { background: #d9d3e2; } .drag .rl-grip { cursor: grabbing; }
+.rl-h { position: absolute; top: 3px; bottom: -4px; width: 18px; background: #fff; cursor: ew-resize; } .rl-h.in { left: -15px; border-radius: 0 0 0 7px; } .rl-h.out { right: -15px; border-radius: 0 0 7px 0; } .rl-h::after { content: ""; position: absolute; left: 8px; top: 30%; bottom: 30%; width: 2px; background: #8d8796; } .rl-h::before { content: ""; position: absolute; inset: 0 -9px -8px; } .rl-h:focus-visible { outline: 3px solid var(--gold); }
+/* Its buttons are where the player's were. */
+.nl .replay { --vh: calc(100vh - 392px - var(--queued, 0px)); } .nl .clipper:not([hidden]) { display: contents; }
+.nl main:not(:fullscreen) .cl-row { grid-area: bar; margin: 0 7px 0 262px; } .nl .cl-row { z-index: 6; height: var(--bar); margin: 0; flex-wrap: nowrap; } .nl .cl-row > * { white-space: nowrap; } .nl #cl-play { display: none; } .nl .cl-pop { white-space: normal; } .replay.clipping :is(.pc-l > .pc-time, .pc-l) ~ * { visibility: hidden; }
+/* What is for the video is one bar on its lower edge, as wide as it is, full screen at its right end
+   ("make it obvious what controls are for the video": the owner, 31 December). What is for the
+   timeline stands beside it: what it shows over the names of its rows (the owner, 1 January), what you step through at the end of its last line. */
+.nl main:not(:fullscreen) .controls { grid-area: bar; container: bar / inline-size; z-index: 5; padding: 0 7px; border-radius: 0 0 var(--radius) var(--radius); background: var(--panel-2); } .nl main:not(:fullscreen) .replay:not(.no-film) .player { border-radius: var(--radius) var(--radius) 0 0; } /* The video's height is seldom whole pixels: the black behind it showed as a line above the buttons. */
+.nl main:not(:fullscreen) .replay:not(.no-film) .player::after { content: ""; position: absolute; inset: auto 0 0; height: 1px; z-index: 6; background: var(--panel-2); pointer-events: none; }
+.no-film .controls { display: none; }
+.pc-l { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; height: 100%; } .pc-l > * { flex: none; } .pc-l > .spacer { flex: 1; }
+/* Under a small video the sound says less, then it is only its sign. */
+@container bar (max-width: 490px) { .nl .controls .pc-play { width: 40px; min-width: 0; } .nl .controls :is(#b-prev, #b-next, #b-mute, #b-fs) { width: 28px; min-width: 0; } .nl .controls .pc-clip { padding-inline: 9px; } } @container bar (max-width: 466px) { .pc-time span { display: none; } .nl .controls .pc-time { min-width: 40px; margin-left: 6px; } .nl .controls .pc-clip { margin-left: 4px; padding-inline: 7px; } .nl .controls .snd-box { margin-left: 3px; } .nl .controls .pc-clip svg { display: none; } .nl .controls .snd-box .btn { padding-inline: 7px; } }
+/* How much is in the bar goes by how wide the bar is, never by the window: with every row of the timeline on, the video is narrow
+   in a large window, and the full screen button stood outside (the owner, 1 January). How loud: in the bar where there's room,
+   in a narrow one over what's beside it while the mouse is there, so nothing moves. */
+.nl main:not(:fullscreen) .controls .vol { position: relative; } .nl main:not(:fullscreen) .controls .vol input { width: 84px; opacity: 1; margin: 0 8px 0 4px; }
+@container bar (max-width: 760px) { .pc-snd i { display: none; } } @container bar (max-width: 690px) { .nl main:not(:fullscreen) .controls .vol input { position: absolute; z-index: 1; right: 100%; top: 0; width: 92px; height: 100%; margin: 0; padding: 0 4px; background: var(--panel-2); opacity: 0; pointer-events: none; transition: opacity .2s; } .nl main:not(:fullscreen) .controls .vol:is(:hover, :focus-within) input { opacity: 1; pointer-events: auto; } } @container bar (max-width: 620px) { .pc-snd span { display: none; } .nl .pc-clip { margin-left: 8px; } .snd-box { margin-left: 6px; } }
+/* In a narrow window: first without the crosses, then with three or more only Clear. The numbers over the feed are lit as well. */
+@media (max-width: 1280px) { .nl #filters :is(.fl-lab, .fchip span) { display: none; } .nl #filters .fchip { padding-inline: 9px; } } @media (max-width: 1120px) { .nl #filters:has(.fchip:nth-of-type(3)) .fchip { display: none; } }
+ .show-menu.pc-menu { left: 0; right: auto; transform: none; transform-origin: 0 100%; }
+.menu-wrap.rl-show { position: static; grid-area: 2 / 1; align-self: center; } .rl-show > button { height: 27px; padding: 0 9px; border: 1px solid var(--edge); border-radius: 6px; background: var(--panel-2); font: 700 15px/1 var(--font-body); color: #fff; white-space: nowrap; cursor: pointer; } .rl-show > button[aria-expanded=true] { border-color: #fff; }
+.rl-sel { position: absolute; left: 0; pointer-events: none; z-index: 7; top: calc(var(--tr) - 3px); height: calc(var(--th) + 6px); box-shadow: inset 0 0 0 3px #fff; border-radius: 4px; }
+.nl .pc-snd { display: inline-flex; align-items: center; gap: 7px; width: auto; padding: 0 8px; }
+.pc-snd span { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #snd .mix-row { flex-basis: 100%; max-width: none; } #snd { margin: 0; } @media (min-width: 1280px) { .nl main:fullscreen .controls .vol input[type=range] { width: 84px; opacity: 1; margin: 0 8px 0 4px; } }
+:fullscreen .replay { display: block; } :fullscreen .side.panel { display: none; } .nl :fullscreen #hud, .nl:has(:fullscreen) #hud { position: absolute; } .nl:has(:fullscreen) .cl-row { position: absolute; left: 290px; right: 28px; top: 70px; } .nl:has(:fullscreen) .rl-dim { top: var(--tr); height: var(--th); }
+/* Where a video plays, messages stand in its corner: never on a button, also when it fills the screen. */
+:is(#player, .hl-pic) { anchor-name: --picture; }
+body:has(#player, .hl-pic) .toast { position-anchor: --picture; inset: clamp(66px, calc(anchor(top) + 14px), calc(100vh - 110px)) auto auto calc(anchor(left) + 14px); max-width: min(560px, calc(100vw - 40px)); }
+@media (max-width: 1279px), (max-height: 739px) {
+  .nl .replay { --bar: 44px; --vh: calc(100vh - 346px - var(--queued, 0px)); grid-template-columns: min(calc(100% - 270px), calc(var(--vh) * var(--va, 1.7778))) minmax(0, 1fr); gap: 0 14px; } .nl main:not(:fullscreen) .cl-row { margin-left: 236px; } .nl .cl-max { display: none; } .nl .cl-row .btn { padding: 6px 12px; } .nl .cl-row .btn.primary { min-width: 0; }
+
+}

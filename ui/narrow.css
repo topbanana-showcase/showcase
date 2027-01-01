@@ -1,0 +1,20 @@
+/* ---------- Home, higher than wide: the same pieces in the same places, four columns. Your card and
+   the stage keep their shape, and the room below goes to more of your games, night by night. ---------- */
+@media (max-aspect-ratio: 19/20) and (min-height: 1000px) {
+  #hm { min-height: 0; grid-template-rows: minmax(0, 1fr); } .hm { --c: calc((100vw - 78px) / 4); --rows: 3; padding: 20px 20px 22px; grid-template: "you t t" 38px "you hero pick" minmax(420px, 1fr) "games games games" auto / var(--c) minmax(0, 1fr) 222px; column-gap: 0; }
+  .nl .hm .hm-t, .hm-hero { margin-left: 14px; } .hm-pick { margin-left: 8px; }
+  .hm-last, .hm-games { --r: clamp(150px, calc((100vh - 52px) * .13), 220px); padding-top: 16px; margin: 0; }
+  .hm-last { grid-area: games; align-self: start; width: var(--c); height: calc(var(--r) + 52px); z-index: 1; padding-top: 16px; }
+  .hm-games { grid-area: games; } .nl .hm .hm-games h2 { margin-left: calc(var(--c) + 14px); } .hm-games h2 span { display: none; }
+  .nl .hm :is(.hm-last, .hm-games) h2 { height: 30px; margin-bottom: 6px; font-size: 27px; }
+  .hm-games .row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), var(--r)); grid-auto-rows: 0; gap: 0 14px; overflow: hidden; }
+  .hm-day, .hm-day > div { display: contents; } .hm-day { anchor-scope: --day; }
+  .hm-games .hm-card { width: auto; margin-top: 30px; } .hm-games .hm-day:first-child .hm-card:first-child { grid-column-start: 2; }
+  .hm-day .hm-card:first-child { anchor-name: --day; }
+  .hm-games { position: relative; overflow: clip; } .hm-day h3 { position: absolute; position-anchor: --day; left: anchor(left); bottom: calc(anchor(top) + 3px); margin: 0; font-size: 16px; }
+  .hm-more { position: absolute; right: 0; top: 20px; padding: 0; }
+}
+/* Not room for both beside the slant: the time under the map. */
+@media (max-aspect-ratio: 19/20) and (max-width: 1079px) { .hm-map { flex-wrap: wrap; width: 226px; row-gap: 5px; } }
+@media (max-aspect-ratio: 19/20) and (max-height: 1249px) { .hm { --rows: 2; } }
+@media (max-aspect-ratio: 19/20) and (min-height: 1600px) { .hm { --rows: 4; } }

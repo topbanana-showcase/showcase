@@ -1,0 +1,137 @@
+/* The look of the app, on top of styles.css, progress.css and settings.css.
+   GETTING AROUND, first of all:
+    1. White is where you are and what you press: the page's slab, the tab's line, the picked filter, the main button.
+    2. Gold is something you did well: won, up, better than usual, a highlight. Nothing else is gold.
+    3. Crimson is recording, or something to work on. A map's colour is that map, a team's colour is that team.
+    4. Pages are slanted slabs in the top bar. Tabs are words with a line under them. Filters are joined boxes.
+       Buttons are rounded and upright. Links are underlined. What can't be clicked has none of these.
+    5. A result is a flag with one slanted end. A game is a plate in its map's colour. The same on every page.
+       What you do does the same on every page, too: pointing at a game or a highlight plays it, in the large picture
+       where there is one; a click opens it; Back and Escape lead to where you were.
+   And how it looks:
+    6. A dark, warm ground; panels one step lighter. No boxes inside boxes.
+    7. Titles, results and big numbers are heavy slanted capitals; what you read is upright, 15 to 18 px, the point of it bold.
+    8. Slants are always 15 degrees, from --flag and --slab below, never a number typed in for one height. One loud thing on a page.
+    9. Big number, small word.
+   10. Things move once, when you do something, and not at all if Windows says less motion. */
+.nl { --gold: #f5c33b; --ink: #1a1406; --soft: #c9c6cf; --grey: #75707f; --low: #3f3a47; --white: #e9e7ec; --face: #141217; --edge: #514b5b; --well: #1b181f;
+  --muted: #b3afba; --faint: #96919f; --bookmark: var(--gold); --elim: var(--gold); --death: #dc2b48; --assist: #a9a4b3; --revive: #a9a4b3; --got-up: #5ed39a; }
+/* Every slant in the app, the same angle at any height ("all of the slants should be the same angle": the owner, 1 January).
+   The edges run on far past the box, so they don't need to know how high it is: 1071.8 is 4000 times the tangent of 15 degrees.
+   --flag: a slanted right end. --flag-left: a slanted left one. --slab: both. */
+.nl { --flag: polygon(0 0, 100% 0, calc(100% - 1071.8px) 4000px, 0 4000px); --flag-left: polygon(1071.8px calc(100% - 4000px), 100% calc(100% - 4000px), 100% 100%, 0 100%);
+  --slab: polygon(1071.8px calc(100% - 4000px), calc(100% + 1071.8px) -4000px, calc(100% - 1071.8px) 4000px, -1071.8px calc(100% + 4000px)); }
+/* Depth, only behind things, on every page (the owner, 1 January): the ground gets darker towards the edges, and a card has its
+   shadow behind it. The card itself stays flat, in one plain colour: a fade on it "looks clay and a little bit AI". */
+/* One shadow for the whole app, and it shows on all four sides: it fell down, and the top left of a panel ran into the ground.
+   --behind-cut: the same for what has slanted edges. */
+.nl { --behind: 0 0 0 1px rgba(0,0,0,.3), 0 3px 24px rgba(0,0,0,.7); --behind-cut: drop-shadow(0 0 1px rgba(0,0,0,.4)) drop-shadow(0 2px 12px rgba(0,0,0,.7)); --window: radial-gradient(120% 90% at 62% 30%, #1e1b22 0, #17141a 55%, #0f0d11 100%) fixed; /* also for what lies over a page and has to look like it */ }
+.nl body { background: var(--window); }
+.nl :is(.gw, .gl:not(.gw *), .hs-tile > .hs-clip, .pg-stat, .pg-more, .pg-one, .se-card, .under .gw) { box-shadow: var(--behind); }
+.nl .game-page .player, .nl .mt-page .player { box-shadow: var(--behind); }
+.nl :focus-visible { outline: 2px solid #fff !important; outline-offset: 2px; }
+.nl h2 { padding: 0; border: 0; font-size: 24px; line-height: 1.1; letter-spacing: .2px; }
+
+/* ---------- the top bar ---------- */
+.nl .topbar { gap: 20px; padding-left: 20px; background: var(--face); border-bottom: 0; }
+.nl .brand { height: auto; margin: 0; padding: 0; gap: 11px; background: none; clip-path: none; }
+.brand-mark { flex: none; width: 26px; height: 28px; }
+.nl .brand span { font: italic 400 21px/1 var(--font-display); letter-spacing: .2px; }
+.nl .brand span b { font-weight: 800; }
+.nl .brand small { font-size: 14px; color: var(--soft); white-space: nowrap; } .nl .brand small:empty { display: none; }
+/* A new version waits. Its room comes from the number of this one, and from what the recorder does. */
+#new-version { display: flex; align-items: center; gap: 12px; flex: none; font-size: 15px; white-space: nowrap; color: var(--gold); } #new-version[hidden] { display: none; }
+#new-version .btn { height: 28px; }
+#status-pill { anchor-name: --pill; } .topbar:has(#new-version:not([hidden])) ~ .st-panel { left: anchor(--pill left); }
+@media (max-width: 1279px) { .topbar:has(#new-version:not([hidden])) { gap: 14px; & #version { display: none; } & .pill { padding-left: 14px; white-space: nowrap; } & .pill .dot { flex: none; } & .nav a { padding: 0 17px; } } }
+/* The smallest window: what the recorder does keeps to one line. The pages stand closer for it, and
+   with a count of what's wrong the number of this version makes room. */
+@media (max-width: 1139px) { .topbar .pill { white-space: nowrap; } .nl .topbar .nav a { padding: 0 17px; } .topbar:has(.st-badge) #version { display: none; } }
+@media (max-width: 1139px) { .topbar:has(#new-version:not([hidden])) .pill .label { display: none; } }
+.nl .pill { padding: 0 0 0 20px; border: 0; border-left: 1px solid var(--line-2); border-radius: 0; background: none; font-size: 15px; color: var(--soft); }
+.nl .nav { align-self: stretch; gap: 0; }
+.nl .nav a { display: grid; place-items: center; padding: 0 26px; border: 0; font-size: 20px; font-weight: 800; color: var(--soft); clip-path: var(--slab); }
+.nl .nav a:hover { color: #fff; background: #2a2630; }
+.nl .nav a.active { background: none; color: var(--ink); }
+
+/* ---------- buttons, tabs, filters, results ---------- */
+.nl .btn { height: 34px; padding: 0 14px; border: 1px solid var(--edge); border-radius: 6px; background: var(--panel-2); font: 700 16px/1 var(--font-body); letter-spacing: 0; text-transform: none; white-space: nowrap; }
+
+.nl .btn.small { height: 30px; padding: 0 11px; }
+.nl .btn.primary, .nl .se-back .btn.primary, .nl .se .btn.primary { background: var(--white); border-color: var(--white); color: var(--ink); }
+
+.nl .keep-btn.on { border-color: #fff; color: #fff; }
+/* A list of what can go, each with a box to tick. */
+.ask-tick { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; padding: 12px 16px; border: 1px solid var(--edge); border-radius: 6px; background: var(--panel-2); font: 16px/1.3 var(--font-body); cursor: pointer; }
+ .ask-tick:has(:checked) { border-color: var(--white); } .ask-tick input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--white); cursor: pointer; }
+.ask-tick > span { flex: 1; min-width: 0; } .ask-tick b { font-size: 18px; } .ask-tick small { display: block; color: var(--soft); font-size: 15px; } .ask-tick em { flex: none; font-style: normal; color: var(--soft); }
+/* What goes for good and is missed later: red from the start, all of it once it's ticked (the owner, 30 December). */
+.ask-tick.bad { border-color: #8f3547; } .ask-tick.bad b { color: #ff6b81; } .nl .ask-tick.bad:has(:checked) { border-color: #ff5a72; background-color: #43262f !important; }
+.toast:has(#undo) { padding: 14px 20px; font-size: 18px; } #undo { font-weight: 700; }
+dialog.ask .ask-note { margin: 14px 0 0; color: var(--soft); font-size: 15px; line-height: 1.35; text-wrap: pretty; } .ask-note span:last-child { display: block; } .ask-note + .ask-btns { margin-top: 16px; }
+.ask-tick ~ .ask-btns { margin-top: 16px; }
+.nl .tabs { gap: 30px; border-color: var(--line); }
+.nl .tab { padding: 8px 1px 10px; color: var(--soft); font: italic 800 22px/1 var(--font-display); letter-spacing: 0; text-transform: uppercase; }
+.nl .tab:hover, .nl .tab.active { color: #fff; }
+.nl .tab-ind { background: var(--white); }
+.nl .chips { display: inline-flex; flex-wrap: nowrap; gap: 0; padding: 2px; border: 1px solid var(--edge); border-radius: 7px; background: var(--well); }
+.nl .chip { height: 28px; padding: 0 13px; border: 0; border-radius: 5px; background: none; color: var(--soft); font: 700 16px/1 var(--font-body); letter-spacing: 0; text-transform: none; white-space: nowrap; }
+
+.nl .chip.active { background: var(--white); color: var(--ink); }
+
+/* A dropdown: the sign of the menus, with the same room beside it. */
+html.nl body :is(.se, .se-back, .hs-order) select { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E"); appearance: none; padding: 0 32px 0 12px; background-image: var(--sign); background-repeat: no-repeat; background-position: right 12px center; background-size: 11px 8px; }
+html.nl body .hs-order select.on { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231a1406' stroke-width='2'/%3E%3C/svg%3E"); }
+
+.nl .banner { border: 0; border-radius: 8px; background: var(--panel); box-shadow: inset 4px 0 0 var(--white); font-size: 16.5px; } .nl .banner.err { box-shadow: inset 4px 0 0 #c2213d; } .nl .banner .sub { font-size: inherit; }
+
+/* ---------- the marks ---------- */
+.tp-m { display: block; overflow: visible; }
+.tp-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--grey); }
+.nl .ti { width: 19px; height: 18px; vertical-align: -4px; }
+.nl .ev { grid-template-columns: 46px 24px 1fr auto; }
+.nl .ev .icw { width: 24px; } .icw svg { width: 22px; height: 20px; }
+.nl table.sb .rel .ti { width: 18px; height: 17px; }
+.nl .pc-menu.pc-adds svg, .nl .pc-menu.pc-adds .ti { width: 20px; height: 18px; }
+.nl .pc-menu.pc-adds .ti { color: #fff !important; }
+
+/* ---------- a number is just a number; what you read is big enough ---------- */
+.nl :is(.total.e b, .total.d b, table.stats td.e, table.stats td.d) { color: #fff; }
+.nl :is(table.stats th, .total small, .ev-round, .note, .sub, .game .stat small, .ev .what small, .read-check, .read-how) { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--soft); }
+.nl :is(.ev, .ev.kill, .ev.lobby, .ev.cash, table.stats.compact td) { font-size: 16px; }
+.nl .st { font-size: 14px; } .nl .st.confirmed { color: var(--soft); border-color: var(--line-2); }
+.nl .ev.now { background: none; box-shadow: none; }
+.nl .events .now-ind { background: #37313e; border-color: transparent; box-shadow: inset 4px 0 0 var(--white); }
+
+
+
+/* ---------- the replay's buttons, the clip tool, sound ---------- */
+.nl .pc-play { width: 52px; border-radius: 6px; transform: none; background: var(--white); color: var(--ink); }
+
+.nl .pc-play svg { transform: none; }
+.nl .pc-btn { font: 700 16px/1 var(--font-body); text-transform: none; }
+.nl .pc-menu button { font: 600 16px/1.2 var(--font-body); color: #fff; letter-spacing: 0; text-transform: none; } .nl .pc-menu button.active { color: var(--ink); }
+.nl .clipper { --bookmark: var(--white); --elim: var(--white); background: var(--face); border-color: var(--line-2); }
+.nl .cl-len { font: italic 800 26px/1 var(--font-display); color: #fff; }
+.nl .cl-max { font-size: 15.5px; }
+.nl .mic-bar, .nl .mic-bar i { border-radius: 0; }
+.nl .mic-bar i { background: var(--white); }
+.nl input[type=checkbox], .nl .vol input[type=range] { accent-color: var(--white); }
+
+/* ---------- Settings; and the first start ---------- */
+.nl .se .se-part { font-size: 27px; }
+.nl :is(.se, .se-back) .se-sw[aria-checked=true] { background: var(--white); }
+.nl :is(.se, .se-back) :is([aria-checked=true], [aria-pressed=true]):not([role=switch]) { background: var(--white); color: var(--ink); }
+.nl :is(.pill-ready .dot) { background: var(--white); }
+.nl .se-first h1 { margin-bottom: 26px; font-size: 92px; line-height: .95; }
+
+@media (max-width: 1279px), (max-height: 739px) {
+  .nl .nav a { padding: 0 18px; font-size: 18px; }
+  .nl .tab { font-size: 20px; }
+  .nl .chip { height: 26px; padding: 0 10px; font-size: 15.5px; }
+}
+
+/* ---------- the pages as they are, until each has its own ---------- */
+.nl .stage > .chips { width: max-content; max-width: 100%; }
+.nl :is(.snd-note, .feed, .feed *, .kv, .game .when small) { font-size: 14.5px; }
+.nl .meter { border-radius: 0; } .nl .meter > div { background: var(--white); }

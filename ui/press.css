@@ -1,0 +1,38 @@
+/* ONE WAY A BUTTON ANSWERS. The owner, 30 December: "all of our buttons should be some sort of interaction. They should feel like
+   a button ... have the same thing that they do throughout the entire app". So for every button on every page: under the mouse it
+   gets slightly larger, lighter and a white edge, like a game or a highlight does (point.css); pressed, it goes in at once and
+   comes back when let go. Nothing else says what a button does then. Linked last. (#a in a list only makes all of it count more
+   than what a button looks like at rest.) */
+.nl :is(button, .btn, select, summary, a.gm-back, .nav a, a.tab, .se-line, .with-show, .show-menu label, .ask-tick) { transition: scale var(--dur-fast) var(--ease-out), background-color .12s, border-color .12s, color .12s, box-shadow .12s, opacity .15s, filter .12s; }
+
+/* One that stands by itself. */
+.nl :is(#a, .btn, .pc-btn, .pc-play, .icon-btn, .mk button, .keep, .del, .hs-x, .sp-more, .rl-zoom button, .rl-back, #h-on, #hs-filter, .hs-kinds button, .se select, .se-back select, .hs-order select, [id=hs-pop] select):hover:not(:disabled, [aria-disabled=true]) { border-color: #fff; color: #fff; background-color: #413b4a; box-shadow: 0 0 0 1px #fff; }
+.nl :is(#a, .pc-btn:not(.pc-snd), .icon-btn, .hs-x, .rl-x, .rl-zoom button, .del):hover:not(:disabled) { box-shadow: 0 0 0 2px #fff; }
+.nl :is(#a, .hs-x, .del):hover { background-color: var(--fin); } /* takes something away */
+/* The white ones are as light as it gets: a soft edge around them. */
+.nl :is(#a, .btn.primary, .pc-play, .rl-back, .hs-kinds button[aria-pressed=true], .keep.on, .sv[aria-pressed=true]:not(.picks *)):hover:not(:disabled, [aria-disabled=true]) { border-color: #fff; color: var(--ink); background-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.4); }
+.nl :is(#a, .dl-ask .btn.primary, #hs-dial .btn.primary):hover:not(:disabled) { border-color: #7bdaff; background-color: #7bdaff; } /* TEMPORARY-DIAL */
+
+/* One of several in a row or a list: they touch, so it only lights up. Not the one that's picked. */
+.nl :is(#a, .chip, .hs-time button, .se-two button, .seg button, .pc-menu button, .cp-menu button, .cd-menu > *, .show-menu label, .rl-show > button, .winctl button:not(.close), .pill, .ask-tick, .ev-left, .who-pop .wp-p):hover:not(:disabled, .active, [aria-current], [aria-pressed=true], [aria-checked=true]) { color: #fff; background-color: #413b4a; }
+.nl #a:hover { background-color: rgba(255,255,255,.16); }
+.nl .cp-menu button:focus-visible { outline: 0; background-color: #413b4a; }
+/* Two that are one button: they answer together. */
+.nl .cp { border-radius: 7px; transition: scale var(--dur-fast) var(--ease-out), box-shadow .12s; } .nl .cp > .btn.primary:hover:not(:disabled) { box-shadow: none; } .nl .cp:has(> .btn:hover:not(:disabled)) { box-shadow: 0 0 0 3px rgba(255,255,255,.4); }
+/* A switch, from anywhere on its line. */
+.nl :is(#a, .se-line, .with-show, label):hover > .se-sw:not(:disabled), .nl :is(#a, .se-sw):hover:not(:disabled) { box-shadow: 0 0 0 2px #fff; }
+/* Only words: a line under them. */
+.nl .brand:hover { filter: brightness(1.2); } .nl :is(#a, .gm-back, .se-link, .st-link, .hm-more, summary):hover { color: #fff; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .nl :is(#a, .btn:not(.cp > *), .pc-btn, .pc-play, .icon-btn, .mk button, .keep, .del, .hs-x, .sp-more, .rl-zoom button, #h-on, #hs-filter, .hs-kinds button, .cp:has(> .btn:not(:disabled))):hover:not(:disabled, [aria-disabled=true]) { scale: 1.05; }
+}
+/* Pressed. */
+.nl :is(#a, button:not(.hs-clip, .cd-s, .rl-k *, .rl-over *, .rl-sel *), .btn, select, summary, a.gm-back, a.st-link, a.hm-more, .nav a, a.tab, .se-sw, .show-menu label, .ask-tick, a.brand):active:not(:disabled, [aria-disabled=true]) { scale: .95; filter: brightness(.86); transition-duration: 40ms; }
+/* What has a list hanging from it stays where it is: the list moved along with it ("it like shifts", 31 December). */
+.nl :is(#a, select, button.pg-out):active { scale: none; }
+/* The lines on your card go from edge to edge: smaller, their own edges showed as a box. Only what stands on them goes in. */
+.nl :is(.cd-s, a.hm-rank) > * { transition: scale var(--dur-fast) var(--ease-out); } .nl :is(.cd-s, a.hm-rank):active > * { scale: .95; transition-duration: 40ms; }
+.nl :is(#a, .cp):has(> .btn:active:not(:disabled)) { scale: .97; } .nl :is(#a, .cp > .btn):active { scale: none; }
+.nl :is(#a, .se-line, .with-show):active > .se-sw:not(:disabled) { scale: .95; }
+.nl :is(#a, a.hm-card, .hs-game, .hs-tile, .hm-pick button, .strip .h-recent button, .gw:has(> .gl:active)):active:not(:has(.btn:active, .keep:active, .hs-x:active, .del:active)) { scale: .98; transition-duration: 40ms; }

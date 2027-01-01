@@ -1,0 +1,113 @@
+/* ---------- Replay: a calm bar, what you pick on it ---------- */
+.nl .replay { --vh: calc(100vh - 256px - var(--queued, 0px) - var(--reel, 96px)); }
+.rl-side span[hidden] { display: none; }
+/* One size for every sign; around it a little more that can be clicked. */
+.reel .rl-k:is(.main, .mate) svg { width: calc(var(--ico) * 1.08); height: var(--ico); margin: 0 0 0 calc(var(--ico) * -.54); } .rl-k:is(.main, .mate)::before { content: ""; position: absolute; inset: -4px auto -4px calc(var(--ico) * -.54 - 3px); width: calc(var(--ico) * 1.08 + 6px); }
+.rl-k.up { top: var(--up); }
+.rl-head { top: 0; bottom: 0; width: 0; left: 0; background: none; } .rl-head i { left: -9px; top: calc(var(--tr) + var(--th) / 2 - 9px); width: 18px; height: 18px; border-radius: 50%; clip-path: none; background: #fff; box-shadow: 0 0 0 3px var(--bg), 0 2px 8px #000; }
+.reel.pics .rl-head i { left: -1.5px; top: calc(var(--tr) - 5px); width: 3px; height: calc(var(--th) + 10px); border-radius: 2px; }
+.rl-view:hover .rl-head i { scale: 1.12; } .rl-ghost { top: calc(var(--tr) - 7px); bottom: auto; height: calc(var(--th) + 14px); }
+.rl-k.gold { top: calc(var(--tr) + var(--th) / 2 - 2px); height: 4px; border-radius: 2px; background: var(--gold); box-shadow: 0 0 0 2px var(--bg); } .rl-k.gold b { display: none; }
+.reel.pics .rl-k.gold { display: none; }
+.rl-k.cash { top: calc(var(--cash) + var(--lane) * var(--step)); height: var(--bar); border-radius: 4px; background: color-mix(in srgb, var(--tc) 26%, #1d1a20); overflow: hidden; } .rl-k.cash b { transform: none; display: block; text-align: right; }
+.rl-k.cash.paid { background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 45%, #1d1a20), var(--tc)); } .rl-k.cash.paid b, .reel.small .rl-k.cash.paid b { padding-right: 6px; font: italic 800 16px/19px var(--font-display); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.55); }
+.rl-k.cash:is(.after, .before) { overflow: visible; border-radius: 2px; background: var(--tc); z-index: 3; } .rl-k.cash:is(.after, .before) b { position: absolute; top: 0; padding: 0; text-shadow: 0 0 4px #000, 0 1px 2px #000; } .rl-k.cash.mute b { visibility: hidden; } .rl-k.cash.after b { left: calc(100% + 5px); } .rl-k.cash.before b { right: calc(100% + 5px); }
+.rl-k.lit.cash { filter: brightness(1.3); } .rl-k.lit.cash b { filter: none; scale: 1; }
+/* A row for you, one for your teammates: the same things stand under each other. */
+.show-menu { display: grid; grid-template-columns: repeat(6, auto); align-items: center; padding: 6px 8px; } .show-menu > div { display: contents; } .show-menu b { grid-column: 1; padding: 0 12px 0 8px; font: 700 16px/1 var(--font-body); }
+.show-menu label { display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 8px; border-radius: 6px; font-size: 16px; color: var(--soft); white-space: nowrap; cursor: pointer; } .show-menu label:has(:checked) { color: #fff; } .show-menu input { margin: 0; } .show-menu svg { flex: none; width: 19px; height: 18px; } .show-menu .star { color: var(--gold); }
+#b-add { display: inline-flex; align-items: center; gap: 6px; } #b-add:has(span) { font-size: 16px; padding: 0 10px !important; width: auto !important; }
+
+/* ---------- How the teams stand in a round ---------- */
+#under { grid-area: board; } #recap { margin-top: 18px; } :fullscreen #under { display: none; }
+.rc header { display: flex; align-items: center; gap: 14px; height: 44px; padding: 0 16px; background: #2b2730; } .rc-l { background: #17141a; border-radius: 9px; overflow: hidden; } .nl .rc h2 { margin: 0; font: italic 800 27px/1 var(--font-display); text-transform: uppercase; } .rc-t { margin-left: auto; font: 700 18px/1 var(--font-body); font-variant-numeric: tabular-nums; }
+.rc-w { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 36px; margin: 0 16px 14px; } .rc-w.rc-no { margin-top: 14px; } .rc-w p { margin: 0; font-size: 16px; line-height: 1.35; color: var(--soft); } .rc-w .btn { flex: none; margin-left: auto; }
+.rc-tb { padding: 14px 16px 16px; display: grid; gap: 5px; } .rc-tb > div { display: grid; grid-template-columns: 34px minmax(130px, 1.3fr) 112px 92px 104px minmax(0, 2fr); align-items: center; } .rc-tb .hd { font: 600 16px/22px var(--font-body); color: var(--soft); } .rc-tb .hd span:first-child { grid-column: 1 / 3; }
+.rc-tb .tm { height: 40px; border-radius: 5px; background: color-mix(in srgb, var(--tc) 34%, #17141a); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tc) 75%, transparent); font: 700 18px/1 var(--font-body); font-variant-numeric: tabular-nums; overflow: hidden; } .rc-tb .tm.own { background: color-mix(in srgb, var(--tc) 60%, #17141a); } .rc-tb .tm > i { display: grid; place-items: center; height: 100%; margin-right: 10px; background: var(--tc); font: italic 800 21px/1 var(--font-display); } .rc-tb .tm > b { font: italic 800 20px/1.05 var(--font-display); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 10px; }
+.rc-tb .f { opacity: .75; }
+.rc-tb b small { margin-left: 12px; font: 500 16px/1 var(--font-body); text-transform: none; } .rc-tb em { display: flex; justify-content: flex-end; gap: 16px; padding-right: 14px; font: 500 16px/1 var(--font-body); white-space: nowrap; } .rc-tb em span { display: flex; align-items: center; gap: 5px; } .rc-tb em svg { width: 17px; height: 17px; }
+@media (max-width: 1279px) { .rc-tb > div { grid-template-columns: 34px minmax(110px, 1.3fr) 96px 78px 92px minmax(0, 1.6fr); } .rc-tb em { gap: 9px; font-size: 15px; } }
+
+/* ---------- Beside the video: this game's highlights, and the feed under them ---------- */
+.fb-tabs { display: flex; gap: 16px; } .fb-tabs button { display: flex; align-items: center; gap: 5px; height: 34px; padding: 0; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--soft); font: italic 800 22px/1 var(--font-display); text-transform: uppercase; cursor: pointer; } .fb-tabs button:hover { color: #fff; } .fb-tabs [aria-selected=true] { color: #fff; border-color: #fff; } .fb-tabs .star { width: 17px; height: 17px; color: var(--gold); }
+.picks { flex: none; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding: 3px; }
+.pk-more { padding: 0 12px 12px; } .pk-more p { margin: 10px 0 0; font-size: 16px; line-height: 1.3; } .pk-more > div { display: flex; gap: 8px; margin-top: 11px; } .nl .pk-more .btn { height: 34px; padding: 0 14px; } .pk-more .primary { flex: 1; } .pk-none { margin: 14px 6px; font-size: 17px; color: var(--soft); }
+
+/* ---------- a highlight: its star, what you think of it ---------- */
+.star { width: 20px; height: 20px; flex: none; }
+.with-show { display: flex; align-items: center; gap: 7px; font-size: 16px; cursor: pointer; } .with-show[hidden] { display: none; } .with-show:has(:disabled) { color: var(--soft); cursor: default; } .pk-more .with-show { margin-top: 11px; } @media (max-width: 1400px) { .cl-row:has(.with-show:not([hidden])) .cl-max { display: none; } }
+.mk { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .mk button { display: grid; place-items: center; width: 34px; height: 32px; padding: 0; border: 1px solid #514b5b; border-radius: 6px; background: none; color: var(--soft); cursor: pointer; } .mk button[aria-pressed=true] { background: #fff; border-color: #fff; color: var(--ink); } .mk [data-vote="-1"] svg { rotate: 180deg; } .with-show input { width: 18px; height: 18px; margin: 0; accent-color: #fff; }
+.nl .pk-more .primary { justify-content: center; text-align: center; }
+
+/* ---------- Home: the colour says which map ---------- */
+.hm > .light { bottom: auto; height: 100%; } .light::before { width: 100%; left: -420px; background: linear-gradient(90deg, color-mix(in srgb, var(--mc, #57505f) 88%, transparent) 50%, color-mix(in srgb, var(--mc, #57505f) 62%, transparent)), var(--mc, #57505f); width: 772px; } .light::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 352px; mix-blend-mode: luminosity; opacity: .5; clip-path: var(--flag); }
+.hm-map { white-space: nowrap; flex: none; text-shadow: 0 1px 4px rgba(0,0,0,.8); display: flex; align-items: center; gap: 14px; margin-bottom: 10px; font-size: 17.5px; } .hm-map .gm-map { width: 226px; height: 38px; } .hm-map > span { display: flex; align-items: center; height: 38px; margin-left: -20px; padding: 0 26px 0 28px; background: #1f1c23; clip-path: var(--slab); text-shadow: none; } .hm-map > .hm-gold + span { margin-left: -20px; } .nl .hm-map .gm-map b { font-size: 25px; }
+
+/* A round sliding in must not flash a scroll bar. */
+#app { overflow-x: hidden; }
+
+/* More on the timeline: a row for each. */
+.rl-k.assist { top: var(--assist); } .rl-k.revive { top: var(--revive); } .rl-k.matedeath { top: var(--matedeath); } .rl-k.mateelim { top: var(--mateelim); } .rl-k.materevive { top: var(--materevive); } .rl-side .assist { top: var(--assist); } .rl-side .revive { top: var(--revive); } .rl-side .matedeath { top: var(--matedeath); } .rl-side .mateelim { top: var(--mateelim); } .rl-side .materevive { top: var(--materevive); }
+.rl-k.mate.up { padding-top: 0; }
+/* A clip for Discord, or the best there is: both say what you get. */
+.pc-snd i { font-style: normal; }
+@media (max-width: 1279px), (max-height: 739px) { .cl-row { gap: 6px; } .cl-row .pc-snd i { display: none; } }
+@media (max-width: 1100px) { .nl main:not(:fullscreen) .cl-row { margin-left: 232px; gap: 4px; } .cl-row .btn.primary { flex: none; } } /* every button as wide as its words */
+
+.reel .rl-side span:not(.cash) { height: var(--ico); line-height: var(--ico); }
+
+/* Where a count is off: a dotted stretch on the timeline, a quiet line in the feed. */
+.rl-k.gap { height: 5px; z-index: 1; background: radial-gradient(circle, #fff 1.7px, transparent 2.1px) 0 0 / 8px 5px repeat-x; } .rl-k.gap.over { top: calc(var(--tr) - 6px); } .rl-k.gap.under { top: calc(var(--tr) + var(--th) + 1px); } .rl-k.gap::before { content: ""; position: absolute; inset: -5px 0; }
+.rl-k.gap b { position: absolute; left: 50%; top: 50%; translate: -50% -50%; min-width: 17px; height: 17px; border-radius: 9px; background: #fff; color: var(--ink); text-align: center; font: 800 14px/17px var(--font-body); } .rl-k.gap.over b { top: calc(6px + var(--th) / 2); } .rl-k.gap.under b { left: calc(50% + 22px); top: calc(-1px - var(--th) / 2); } .reel.pics .rl-k.gap { display: none; }
+/* What was left out of the feed, at its end. */
+.ev-left { display: block; width: 100%; padding: 8px 6px 9px; border: 0; background: none; color: var(--soft); font: 500 16px/1.2 var(--font-body); text-align: left; cursor: pointer; } .ev-left u { margin-left: 6px; text-underline-offset: 3px; } .ev-left:focus-visible { outline-offset: -2px; } .nl .events .ev.out .acts { opacity: 1; background: none; } .ev.out .st { display: inline-block; }
+.nl .events .ev.gap { color: var(--soft); } .ev.gap .icw i { display: grid; place-items: center; width: 19px; height: 19px; margin: auto; border-radius: 50%; background: #e9e7ec; color: var(--ink); font: 800 14px/1 var(--font-body); }
+.ev.gap.ping { animation: gap-ping 1.6s ease-out; } @keyframes gap-ping { 0%, 40% { background: #4a4453; } } @media (prefers-reduced-motion: reduce) { .ev.gap.ping { animation: none; } }
+a .unsure, .gl .unsure, #recap .unsure { cursor: pointer; } #recap .unsure:hover { opacity: 1; text-decoration: underline dotted; text-underline-offset: 4px; }
+/* What you hear: said in words, apart from the volume. */
+.snd-box { margin-left: 10px; } .cl-pop:has(.snd) { width: 400px; } .snd-box .cl-pop { z-index: 30; left: 0; right: auto; } .nl .pc-snd { padding: 0 11px; border: 1px solid #514b5b; border-radius: 7px; } .pc-snd span { max-width: 170px; } .pc-snd b { color: #fff; }
+/* How many games there are, beside how full it is. */
+#dash-storage > span b { color: #fff; } #dash-storage #clear-old { margin-left: 4px; } #dash-storage .gl-room { flex-basis: 100%; margin: 0; text-wrap: pretty; } .st-self { color: #fff; }
+.nl .banner.ask { padding: 9px 12px 9px 18px; box-shadow: none; }
+
+/* ---------- Over a page, from edge to edge (TEMPORARY-DIAL, ui/dial.js) ---------- */
+.hl-play { position: fixed; inset: 52px 0 0; z-index: 20; overflow: hidden auto; scrollbar-width: none; outline: 0; background: var(--window); }
+
+/* Beside the video: its name, what happened, what to do with it, the next ones. */
+.h-name { display: flex; align-items: flex-start; gap: 10px; } .h-name .star { flex: none; width: 27px; height: 27px; margin-top: 4px; color: var(--gold); }
+.nl .h-name .hs-name { display: block; min-width: 0; flex: 1; margin: -2px 0 0 -9px; field-sizing: content; resize: none; overflow: hidden; } .h-name .star + .hs-name { margin-left: -9px; }
+.h-say p { margin: 3px 0 0; font-size: 17px; line-height: 1.3; text-wrap: pretty; }
+.nl .h-more { margin: 14px 0 10px; font: italic 800 22px/1 var(--font-display); text-transform: uppercase; }
+
+/* The rows of small pictures beside the video (ui/one.js). */
+.h-recent { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; } .h-recent button { position: relative; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: #000; color: #fff; text-align: left; cursor: pointer; } .h-recent .shot { display: block; aspect-ratio: 16 / 9; } .h-recent .shot::after { content: ""; position: absolute; inset: 20% 0 0; background: linear-gradient(transparent, rgba(14,12,16,.94)); }
+.h-recent span { position: absolute; left: 9px; right: 6px; bottom: 9px; font: italic 800 17px/1 var(--font-display); text-transform: uppercase; text-wrap: balance; } .h-recent b { margin-right: 5px; } .h-recent button:is(:hover, :focus-visible) { outline: 0; box-shadow: 0 0 0 3px #fff; } .h-recent [aria-current] { cursor: default; } .h-recent [aria-current]::after { content: ""; position: absolute; inset: auto 0 0; height: 4px; background: var(--white); } .h-recent button:not([aria-current], :hover) .shot { filter: brightness(.62); }
+
+/* The timeline of just this one: no zoom buttons, and room at its ends for the red pieces. */
+#h-line { position: relative; --cap: 70px; }
+#h-line .rl-view { margin: 0; } #h-line.has-in .rl-view { margin-left: var(--cap); } #h-line.has-out .rl-view { margin-right: var(--cap); }
+.h-cap { position: absolute; z-index: 1; top: calc(var(--tr) + var(--th) / 2 - 12px); width: 64px; height: 24px; padding: 0; border: 0; overflow: hidden; background: var(--fin); color: #fff; clip-path: var(--slab); font: italic 800 17px/24px var(--font-display); text-transform: uppercase; cursor: pointer; opacity: 0; visibility: hidden; pointer-events: none; transition: transform .32s cubic-bezier(.2,.8,.2,1), opacity .2s, visibility .2s; }
+.h-cap.in { left: 86px; transform: translateX(-70px); } .h-cap.out { right: 0; transform: translateX(70px); } .has-in > .h-cap.in, .has-out > .h-cap.out { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+.h-cap i { position: absolute; left: 0; bottom: 0; width: 0; height: 3px; background: #fff; } .h-cap:hover { background: var(--fin-2); }
+/* The same at the ends of a clip that is being made (ui/clip.js): grey while it isn't in it, over the end where there's no room beside it. */
+.rl-sel .h-cap { top: calc(50% - 12px); z-index: 3; transform: none; opacity: 1; visibility: visible; pointer-events: auto; transition: background-color .15s; } .rl-sel .h-cap[hidden] { display: none; }
+.rl-sel .h-cap.in { left: -85px; } .rl-sel .h-cap.out { right: -85px; } [data-ends~=on-in] > .h-cap.in { left: 9px; } [data-ends~=on-out] > .h-cap.out { right: 9px; } :is([data-ends~=no-in] > .h-cap.in, [data-ends~=no-out] > .h-cap.out) { visibility: hidden; }
+.h-cap.off { background: #544e5e; color: var(--white); } .h-cap.off:hover { background: #6d6679; } .clipper.busy .h-cap { pointer-events: none; } .cl-row .se-sw:disabled { opacity: .4; cursor: default; }
+/* The buttons just fit in a narrow window: a smaller switch, its words on two lines. */
+@media (max-width: 1279px) { .cl-row .with-show { gap: 6px; } :is(#hs-pop, .cl-row) .with-show .se-sw { width: 38px; height: 24px; } .cl-row .with-show .se-sw::after { width: 16px; height: 16px; } :is(#hs-pop, .cl-row) .with-show .se-sw:checked::after { transform: translateX(14px); } .cl-row .with-show span { width: max-content; max-width: 86px; font-size: 14px; line-height: 1.1; white-space: normal; text-wrap: balance; } }
+/* A stolen cashout begins with the app's sign for it. */
+.rl-k.cash > svg { position: absolute; left: 4px; top: 2px; width: auto; height: 15px; margin: 0; stroke: none; } .rl-k.cash:is(.after, .before) > svg { left: auto; right: calc(100% + 4px); } .rl-k.cash.before > svg { right: auto; left: calc(100% + 4px); }
+
+/* ---------- What's new (ui/whats-new.js): the pop-up, and its page in Settings ---------- */
+dialog.wn p { margin: -6px 0 14px; font-size: 16px; color: var(--soft); } dialog.wn ul { margin-bottom: 18px; line-height: 1.35; } dialog.wn li { padding: 9px 0; border-top: 1px solid var(--line); text-wrap: pretty; }
+/* A version that is ready (ui/updates.js): the same, larger. */
+dialog.wn:has(.nv) { width: min(640px, calc(100vw - 48px)); padding: 30px 34px; } .nl .nv h2 { margin-bottom: 16px; font-size: 46px; line-height: 1; } dialog.wn .nv p { margin-bottom: 24px; font-size: 18px; text-wrap: pretty; } dialog.wn .nv p:has(b) { margin-bottom: 14px; } .nv p b { font-size: 22px; color: var(--gold); } .nl .nv .btn { height: 46px; padding: 0 24px; font-size: 19px; }
+.se-v { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; } .se-v .se-link { font-size: 16px; white-space: nowrap; }
+.wn-v { padding: 14px 0 18px; } .se-news .wn-v { margin-bottom: 14px; padding: 16px 22px 18px; border: 0; border-radius: 10px; background: var(--panel); box-shadow: var(--behind); } .wn-v + .wn-v { border-top: 1px solid var(--line); } .nl .se .wn-v .se-part { margin: 0; } .wn-v > span { font-size: 16px; color: var(--soft); }
+.wn-v h3 { margin-top: 12px; font-size: 18px; font-weight: 700; line-height: 1.25; } .wn-v ul { margin: 4px 0 0; padding-left: 20px; } .wn-v li { padding: 2px 0; text-wrap: pretty; } .wn-v li::marker { color: var(--grey); } .wn-v p { margin-top: 10px; font-size: 16px; color: var(--soft); }
+.wn-tip { display: flex; align-items: center; gap: 18px; margin: 0 0 18px; padding: 14px 18px; border: 1px solid var(--edge); border-radius: 8px; background: var(--well); } .nl .wn-tip h3 { margin: 0 0 4px; font-size: 20px; font-weight: 700; line-height: 1.25; color: #fff; } .nl body .wn-tip p, dialog.wn .wn-tip p { margin: 0; font-size: 16px; line-height: 1.4; color: var(--soft); text-wrap: pretty; } .wn-v .wn-tip { margin: 16px 0 0; } .se-first .wn-tip { margin: 16px 0 0; } .nl .se-first .wn-tip h3 { font-size: 23px; } .nl body .se-first .wn-tip p { font-size: 17px; color: #e5e1ea; }
+.wn-hud { flex: none; display: flex; gap: 12px; font-style: normal; } .wn-hud span { display: grid; gap: 7px; justify-items: center; } .wn-hud span > i { display: grid; gap: 5px; align-content: center; width: 78px; height: 48px; padding: 0 9px; border-radius: 5px; background: #45404d; } .wn-hud u { height: 5px; border-radius: 2px; background: #fff; } .wn-hud u:nth-child(1) { width: 60%; } .wn-hud u:nth-child(3) { width: 80%; } .wn-hud b { font-size: 16px; line-height: 1; color: var(--soft); }
+.wn-hud :not(.lean) > b { color: #fff; } .wn-hud :not(.lean) > i { outline: 2px solid #fff; outline-offset: 2px; } .wn-hud .lean > i { transform: perspective(170px) rotateY(24deg) skewY(-7deg); opacity: .75; } .wn-hud .lean u { box-shadow: 0 0 7px 1px #fff; }
+.ns-hud { height: 100%; display: grid; place-items: center; } .ns-hud .wn-hud { zoom: 2.6; gap: 22px; }
+@media (max-width: 560px) { .wn-tip { flex-direction: column; align-items: flex-start; } }
+.se-there { font-size: 16px; color: var(--soft); white-space: nowrap; }
